@@ -20,7 +20,7 @@ await build({
   jsx: 'automatic',
   outfile: resolve(out, 'assets/app.js'),
   nodePaths: extraNodePaths,
-  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.BASE_URL': '"./"' },
+  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.BASE_URL': '"./"', 'import.meta.env.VITE_PRESENTATION_ONLY': JSON.stringify(process.env.VITE_PRESENTATION_ONLY ?? 'false') },
   loader: { '.svg': 'dataurl' },
   logLevel: 'info',
 });

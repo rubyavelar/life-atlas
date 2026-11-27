@@ -6,6 +6,7 @@ import { createDemoTrip } from '../../data/asianAdventure';
 import { allCities } from '../../lib/trip';
 import { SlideView } from './SlideView';
 import { highlightPrepositions } from './Speak';
+import { PRESENTATION_ONLY } from '../../lib/env';
 
 function initialIndex(): number {
   const m = window.location.hash.match(/[?&]s=(\d+)/);
@@ -114,7 +115,7 @@ export function PresentationMode() {
 
       <nav className="la-present__controls" aria-label="Presentation controls">
         <div className="la-present__group">
-          <a className="la-pbtn" href={href('/')} title="Exit to Life Atlas"><LuX aria-hidden /><span className="la-visually-hidden">Exit presentation</span></a>
+          {!PRESENTATION_ONLY && <a className="la-pbtn" href={href('/')} title="Exit to Life Atlas"><LuX aria-hidden /><span className="la-visually-hidden">Exit presentation</span></a>}
           <button type="button" className="la-pbtn" onClick={() => setOverview(true)} title="Slide overview (O)"><LuGrid2X2 aria-hidden /><span className="la-visually-hidden">Slide overview</span></button>
           <button type="button" className={`la-pbtn ${notes ? 'is-on' : ''}`} onClick={() => setNotes((v) => !v)} aria-pressed={notes} title="Speaker notes (N)"><LuNotebookPen aria-hidden /><span className="la-visually-hidden">Speaker notes</span></button>
         </div>

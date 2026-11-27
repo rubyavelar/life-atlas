@@ -14,7 +14,7 @@
  * (Guinness World Records, Wikipedia, UNESCO, operator and travel guides).
  */
 
-export type SlideLayout = 'cover' | 'photo' | 'map' | 'locator' | 'tiles' | 'end';
+export type SlideLayout = 'cover' | 'photo' | 'compare' | 'map' | 'locator' | 'tiles' | 'end';
 
 export interface Pronunciation {
   /** Name as written on the slide. */
@@ -39,6 +39,8 @@ export interface Slide {
   bullets?: string[];
   /** Big numbers for the cover. */
   stats?: { value: number; suffix?: string; label: string }[];
+  /** Two photos side by side (compare layout). */
+  pair?: { photoId: string; caption: string }[];
   /** Icons for the tiles layout. */
   iconSet?: 'route' | 'activities';
   /** Names with an audio button. */
@@ -97,15 +99,27 @@ export const SLIDES: Slide[] = [
     tip: 'Descreva a foto de cima para baixo: "on top of" (árvores), "between" (vales), "at the bottom of" (riachos).',
   },
   {
-    id: 'bailong', layout: 'photo', kicker: 'A world record', title: 'The Bailong Elevator', photoId: 'zhangjiajie',
+    id: 'avatar', layout: 'compare', kicker: 'Avatar in real life', title: 'Welcome to the real Pandora',
+    pair: [
+      { photoId: 'zhangjiajie', caption: 'Yuanjiajie: the pillars that people compare to the Hallelujah Mountains' },
+      { photoId: 'tianzi', caption: 'Tianzi Mountain: peaks above the clouds' },
+    ],
+    bullets: ['Floating mountains → pillars above the clouds', 'Flying between the mountains → cable cars between the pillars', 'A jungle → trees on top of the pillars'],
+    say: ['Hallelujah Mountain', 'Yuanjiajie'],
+    funFact: 'In 2010, a pillar called the Southern Sky Column was renamed Avatar Hallelujah Mountain.',
+    notes: 'Do you remember the movie Avatar? In the movie, there are floating mountains in the sky of Pandora. Here in Zhangjiajie, the pillars are not floating, but when the clouds are below the tops, the mountains look like they are floating above the clouds. In the movie, the characters fly between the mountains on flying animals. Here, you can fly between the pillars too, but in a cable car! In the movie, there is a jungle on the mountains, and here there are trees on top of the pillars. In 2010, one pillar at Yuanjiajie got a new name: Avatar Hallelujah Mountain. So, if you want to visit Pandora, you don’t need a spaceship. You only need a plane to China!',
+    tip: 'Aponte uma foto de cada vez. Faça a comparação "In the movie... Here..." três vezes, sempre com o mesmo ritmo.',
+  },
+  {
+    id: 'bailong', layout: 'photo', kicker: 'A world record', title: 'The Bailong Elevator: a lift on a cliff', photoId: 'huangshizhai',
     bullets: ['On the side of a huge cliff', 'Part inside the mountain, part outside', 'From the valley to the top: 1.5 minutes', 'The world’s tallest outdoor elevator'],
     say: ['Bailong', 'Yuanjiajie'],
     funFact: 'Without the elevator, the walk up takes about two hours.',
-    notes: 'This is one of the most amazing things in the park: the Bailong Elevator. It is the tallest outdoor elevator in the world. It is three hundred and twenty-six metres high. The elevator is built on the side of a huge cliff. The lower part is inside the mountain, and the upper part is outside, in front of the cliff, and it is made of glass. You get in at the bottom, near the valley, and in about one and a half minutes you arrive at the top, at Yuanjiajie. Through the glass walls, you can see the pillars below you.',
+    notes: 'This is one of the most amazing things in the park: the Bailong Elevator. It is the tallest outdoor elevator in the world. It is three hundred and twenty-six metres high. The elevator is built on the side of a huge cliff. The lower part is inside the mountain, and the upper part is outside, in front of the cliff, and it is made of glass. You get in at the bottom, near the valley, and in about one and a half minutes you arrive at the top, at Yuanjiajie. Through the glass walls, you can see the pillars below you. In Avatar, the characters fly up the mountains. Here, you go up in a glass box!',
     tip: 'Contraste "inside the mountain" com "outside". Este é o "elevador suspenso" de que você lembrou.',
   },
   {
-    id: 'cablecar', layout: 'photo', kicker: 'Tianmen Mountain', title: 'Up the mountain by cable car', photoId: 'tianmen-road',
+    id: 'cablecar', layout: 'photo', kicker: 'Tianmen Mountain', title: 'Up the mountain by cable car', photoId: 'tianmen-lift',
     bullets: ['From the city centre to the top', 'Over houses, roads and forests', 'More than 7 km, about 30 minutes', 'A road with 99 bends below'],
     say: ['Tianmen Mountain'],
     funFact: 'The Tianmen cable car is often called the longest mountain cable car in the world.',
@@ -113,11 +127,15 @@ export const SLIDES: Slide[] = [
     tip: 'Faça um gesto de subida com a mão no "goes over... and arrives at the top".',
   },
   {
-    id: 'heavensgate', layout: 'photo', kicker: 'Tianmen Mountain', title: "Heaven's Gate & the 999 steps", photoId: 'tianmen-arch',
+    id: 'heavensgate', layout: 'compare', kicker: 'Tianmen Mountain', title: "Heaven's Gate & the Stairway to Heaven", photoId: 'tianmen-arch',
+    pair: [
+      { photoId: 'tianmen-arch', caption: "Heaven's Gate, with the 999 steps in front of it" },
+      { photoId: 'tianmen-road', caption: 'The road with 99 bends, seen from the cable car' },
+    ],
     bullets: ['A giant natural hole in the mountain', '999 steps in front of the cave', 'Escalators inside the mountain', 'Glass skywalks along the cliff'],
     say: ["Heaven's Gate"],
     funFact: 'Nine is a special number in Chinese culture. It represents a long life and eternity.',
-    notes: 'In the middle of the mountain, there is a giant natural hole: Heaven’s Gate. It is about one hundred and thirty metres high. In front of the cave, there is a stairway with nine hundred and ninety-nine steps, called the Stairway to Heaven. You can climb up the steps, or you can go up through the mountain, on escalators inside it. Near the top, there are glass skywalks along the edge of the cliff, about one thousand four hundred metres above sea level. You walk on glass, and under your feet, there is only air!',
+    notes: 'In the middle of the mountain, there is a giant natural hole: Heaven’s Gate. It is about one hundred and thirty metres high. In front of the cave, there is a stairway with nine hundred and ninety-nine steps, called the Stairway to Heaven. You can climb up the steps, or you can go up through the mountain, on escalators inside it. Near the top, there are glass skywalks along the edge of the cliff, about one thousand four hundred metres above sea level. You walk on glass, and under your feet, there is only air! It really feels like a door to the sky.',
     tip: 'Fale "nine hundred and ninety-nine" devagar. Na frase final, olhe para a turma: é o momento de impacto.',
   },
   {

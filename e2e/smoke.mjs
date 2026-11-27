@@ -75,7 +75,7 @@ await page.screenshot({ path: `${out}26-present-last.png` });
 await page.reload();
 await page.waitForTimeout(800);
 results.push(`${(await page.locator('body').innerText()).includes('Do you have any questions?') ? 'PASS' : 'FAIL'}  Refresh keeps the current slide`);
-for (const n of [4, 5, 6, 7, 8, 9, 10]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
+for (const n of [4, 5, 6, 7, 8, 9, 10, 11]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
 
 await check(page, '30-study', '/present/script', 'Speaker script');
 await page.getByRole('tab', { name: 'Só pra mim' }).click();

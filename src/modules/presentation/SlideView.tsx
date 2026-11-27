@@ -58,7 +58,7 @@ export function SlideView({ slide, index, total, cities, direction = 1 }: { slid
   if (slide.layout === 'cover') {
     return (
       <section className={cls} aria-label={label}>
-        <Photo photoId={slide.photoId} className="la-slide__bg" eager width={2000} />
+        <Photo photoId={slide.photoId} className="la-slide__bg" eager width={2400} />
         <div className="la-slide__scrim" />
         <div className="la-slide__content la-slide__content--center">
           {kicker}
@@ -116,10 +116,38 @@ export function SlideView({ slide, index, total, cities, direction = 1 }: { slid
     );
   }
 
+  if (slide.layout === 'compare' && slide.pair) {
+    return (
+      <section className={cls} aria-label={label}>
+        <div className="la-slide__content la-slide__content--compare">
+          <div className="la-compare__head">
+            {kicker}
+            <h1 className="la-slide__title">{slide.title}</h1>
+          </div>
+          <div className="la-compare">
+            {slide.pair.map((p, i) => (
+              <figure key={p.photoId + i} className="la-compare__item" style={{ animationDelay: `${120 + i * 160}ms` }}>
+                <Photo photoId={p.photoId} className="la-compare__photo" width={1600} eager />
+                <figcaption className="la-compare__caption">{highlightPrepositions(p.caption)}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="la-compare__foot">
+            <Bullets items={slide.bullets} />
+            <div className="la-stack">
+              <FunFact text={slide.funFact} />
+              <SayRow terms={slide.say} />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // photo layout
   return (
     <section className={cls} aria-label={label}>
-      <Photo photoId={slide.photoId} className="la-slide__bg" width={2000} />
+      <Photo photoId={slide.photoId} className="la-slide__bg" width={2400} />
       <div className="la-slide__scrim" />
       <div className="la-slide__content">
         {kicker}

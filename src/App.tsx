@@ -15,6 +15,7 @@ import { DesignSystem } from './modules/designsystem/DesignSystem';
 import { Settings } from './modules/settings/Settings';
 import { PresentationMode } from './modules/presentation/PresentationMode';
 import { PrintPage, StudyPage } from './modules/presentation/StudyPages';
+import { PRESENTATION_ONLY } from './lib/env';
 
 const TITLES: Record<string, string> = { '/': 'Dashboard', '/travel': 'Travel Planner', '/wishlist': 'Wishlist', '/goals': 'Goals & Savings', '/planner': 'Life Planner', '/finance': 'Finance', '/design-system': 'Design System', '/settings': 'Settings' };
 
@@ -42,6 +43,8 @@ export function App() {
   if (path === '/present') return <PresentationMode />;
   if (path === '/present/script') return <><StudyPage /><Toasts /></>;
   if (path === '/present/print') return <PrintPage />;
+  // Public presentation-only build: every other route shows the slides.
+  if (PRESENTATION_ONLY) return <PresentationMode />;
 
   let page: ReactNode;
   const trip = matchRoute('/travel/:id', path);

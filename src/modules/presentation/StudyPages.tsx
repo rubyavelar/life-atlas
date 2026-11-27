@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { LuArrowLeft, LuBookOpen, LuCamera, LuEyeOff, LuLanguages, LuMapPin, LuMessageSquareText, LuPresentation, LuPrinter, LuVolume2 } from 'react-icons/lu';
 import { BEHIND_THE_SCENES, PREPOSITIONS, PRONUNCIATIONS, SLIDES, USEFUL_PHRASES, prepositionsIn } from '../../data/presentation';
 import { SayButton, highlightPrepositions } from './Speak';
+import { PRESENTATION_ONLY } from '../../lib/env';
 import { GLOSSARY } from '../../data/glossary';
 import { PHOTOS, photoPage, photoUrl } from '../../data/photos';
 import { href } from '../../lib/router';
@@ -47,7 +48,7 @@ export function StudyPage() {
             { id: 'phrases', label: 'Useful phrases', icon: <LuMessageSquareText /> },
             { id: 'glossary', label: 'Glossary', icon: <LuLanguages /> },
             { id: 'credits', label: 'Photo credits', icon: <LuCamera /> },
-            { id: 'private', label: 'Só pra mim', icon: <LuEyeOff /> },
+            ...(PRESENTATION_ONLY ? [] : [{ id: 'private' as const, label: 'Só pra mim', icon: <LuEyeOff /> }]),
           ]} />
         </div>
 
@@ -102,7 +103,7 @@ export function StudyPage() {
           </Card>
         )}
 
-        {tab === 'private' && (
+        {tab === 'private' && !PRESENTATION_ONLY && (
           <Card>
             <Badge intent="warning">Não faz parte do trabalho</Badge>
             <h2 style={{ marginTop: 12 }}>{BEHIND_THE_SCENES.title}</h2>
@@ -188,6 +189,8 @@ export function PrintPage() {
             <div className="la-print__slide">
               {s.layout === 'map' ? (
                 <div className="la-print__map"><RouteMap cities={cities} height={420} /></div>
+              ) : s.pair ? (
+                <div className="la-print__pair">{s.pair.map((p) => { const ph = PHOTOS.find((x) => x.id === p.photoId); return ph ? <img key={p.photoId} className="la-print__img" src={photoUrl(ph, 1200)} alt={p.caption} referrerPolicy="no-referrer" /> : null; })}</div>
               ) : photo ? (
                 <img className="la-print__img" src={photoUrl(photo, 1400)} alt={photo.attraction} referrerPolicy="no-referrer" />
               ) : null}

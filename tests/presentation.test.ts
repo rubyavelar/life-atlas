@@ -7,7 +7,7 @@ import { allCities } from '../src/lib/trip';
 import { GLOSSARY } from '../src/data/glossary';
 
 test('one intro slide plus the Zhangjiajie focus, unique ids', () => {
-  assert.equal(SLIDES.length, 11);
+  assert.equal(SLIDES.length, 12);
   assert.equal(new Set(SLIDES.map((s) => s.id)).size, SLIDES.length);
   assert.equal(SLIDES[0].id, 'intro');
   assert.ok(!SLIDES.some((s) => /english presentation/i.test(s.kicker)), 'no "English presentation" label');
@@ -34,7 +34,7 @@ test('every slide has speaker notes and short bullets', () => {
 
 test('photos referenced by slides exist and the locator cities are in the trip', () => {
   const cityIds = new Set(allCities(createDemoTrip()).map((c) => c.id));
-  for (const s of SLIDES) if (s.photoId) assert.ok(photoById(s.photoId), `${s.id}: photo ${s.photoId}`);
+  for (const s of SLIDES) for (const id of [s.photoId, ...(s.pair ?? []).map((p) => p.photoId)]) if (id) assert.ok(photoById(id), `${s.id}: photo ${id}`);
   for (const c of ['ckg', 'zjj', 'csx', 'sha', 'pek']) assert.ok(cityIds.has(c), c);
 });
 

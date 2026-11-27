@@ -4,6 +4,11 @@ name: Deploy to GitHub Pages
 # Actions → "Deploy to GitHub Pages" → Run workflow.
 on:
   workflow_dispatch:
+    inputs:
+      presentation_only:
+        description: 'Publish only the presentation (use after the full app moves to Cloudflare Access)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
         env:
           # Must match the repository name: https://<user>.github.io/<repo>/
           VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_PRESENTATION_ONLY: ${{ inputs.presentation_only }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
