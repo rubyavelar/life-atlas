@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Life Atlas design tokens
+   Single source of truth for colour, type, spacing, radius, elevation, motion.
+   Component CSS must use these variables — never raw hex values.
+   ========================================================================== */
+:root {
+  /* Brand palette */
+  --la-baby-blue: #B8DFFF;
+  --la-ice-blue: #EFF7FF;
+  --la-white: #FFFFFF;
+  --la-primary: #629BE5;
+  --la-lavender: #DCE9FF;
+  --la-slate: #243B53;
+
+  /* Derived (accessible) shades. Primary on white is 2.9:1, so text/links
+     use --la-primary-strong (5.1:1 on white) to meet WCAG AA. */
+  --la-primary-strong: #2F6DB8;
+  --la-primary-hover: #4F8AD8;
+  --la-slate-2: #3E5873;
+  --la-slate-3: #5C7590;   /* secondary text, 4.6:1 on #fff */
+  --la-slate-4: #8DA2B8;   /* decorative only */
+
+  /* Semantic intents (Blueprint-style) */
+  --la-success: #17784D;
+  --la-success-bg: #E2F6EC;
+  --la-warning: #9A6200;
+  --la-warning-bg: #FFF3D9;
+  --la-danger: #B02E3F;
+  --la-danger-bg: #FDE8EB;
+  --la-info: var(--la-primary-strong);
+  --la-info-bg: var(--la-ice-blue);
+
+  /* Surfaces */
+  --la-bg-gradient: radial-gradient(1200px 700px at 8% -10%, #D6ECFF 0%, transparent 60%),
+                    radial-gradient(900px 600px at 100% 0%, var(--la-lavender) 0%, transparent 55%),
+                    linear-gradient(180deg, var(--la-ice-blue) 0%, #F8FBFF 60%, var(--la-white) 100%);
+  --la-surface: rgba(255, 255, 255, 0.62);
+  --la-surface-strong: rgba(255, 255, 255, 0.86);
+  --la-surface-solid: #FFFFFF;
+  --la-surface-sunken: rgba(220, 233, 255, 0.45);
+  --la-border: rgba(98, 155, 229, 0.22);
+  --la-border-strong: rgba(36, 59, 83, 0.18);
+  --la-text: var(--la-slate);
+  --la-text-muted: var(--la-slate-3);
+  --la-focus: 0 0 0 3px rgba(98, 155, 229, 0.55);
+
+  /* Glass */
+  --la-blur: 18px;
+  --la-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  /* Typography */
+  --la-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --la-font-display: 'Inter Display', 'Inter', system-ui, sans-serif;
+  --la-text-xs: 0.75rem;
+  --la-text-sm: 0.875rem;
+  --la-text-md: 1rem;
+  --la-text-lg: 1.125rem;
+  --la-text-xl: 1.375rem;
+  --la-text-2xl: 1.75rem;
+  --la-text-3xl: 2.25rem;
+  --la-text-4xl: clamp(2.25rem, 4vw + 1rem, 3.75rem);
+  --la-leading: 1.55;
+  --la-leading-tight: 1.2;
+
+  /* Spacing — 4px base scale */
+  --la-space-1: 4px;
+  --la-space-2: 8px;
+  --la-space-3: 12px;
+  --la-space-4: 16px;
+  --la-space-5: 20px;
+  --la-space-6: 24px;
+  --la-space-8: 32px;
+  --la-space-10: 40px;
+  --la-space-12: 48px;
+  --la-space-16: 64px;
+
+  /* Radius */
+  --la-radius-sm: 8px;
+  --la-radius-md: 12px;
+  --la-radius-lg: 18px;
+  --la-radius-xl: 26px;
+  --la-radius-pill: 999px;
+
+  /* Elevation */
+  --la-shadow-1: 0 1px 2px rgba(36, 59, 83, 0.06), 0 2px 8px rgba(36, 59, 83, 0.05);
+  --la-shadow-2: 0 4px 16px rgba(36, 59, 83, 0.08), 0 1px 3px rgba(36, 59, 83, 0.06);
+  --la-shadow-3: 0 18px 48px rgba(36, 59, 83, 0.14), 0 4px 12px rgba(36, 59, 83, 0.08);
+
+  /* Motion */
+  --la-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --la-duration-fast: 140ms;
+  --la-duration: 240ms;
+  --la-duration-slow: 520ms;
+
+  /* Layout */
+  --la-sidebar-w: 248px;
+  --la-content-max: 1240px;
+  --la-z-sidebar: 20;
+  --la-z-topbar: 30;
+  --la-z-overlay: 100;
+  --la-z-toast: 200;
+
+  color-scheme: light;
+}
+
+/* Optional dark mode — toggled from Settings (data-theme="dark"). */
+:root[data-theme='dark'] {
+  --la-bg-gradient: radial-gradient(1200px 700px at 8% -10%, #1C3756 0%, transparent 60%),
+                    radial-gradient(900px 600px at 100% 0%, #24305A 0%, transparent 55%),
+                    linear-gradient(180deg, #0F1C2B 0%, #122235 100%);
+  --la-surface: rgba(22, 38, 58, 0.62);
+  --la-surface-strong: rgba(26, 44, 66, 0.9);
+  --la-surface-solid: #172A40;
+  --la-surface-sunken: rgba(98, 155, 229, 0.10);
+  --la-border: rgba(184, 223, 255, 0.16);
+  --la-border-strong: rgba(184, 223, 255, 0.26);
+  --la-text: #E6F0FB;
+  --la-text-muted: #A9BDD3;
+  --la-primary-strong: #8DBEFA;
+  --la-primary-hover: #A9CEFB;
+  --la-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --la-success: #5FD39D; --la-success-bg: rgba(95, 211, 157, 0.14);
+  --la-warning: #F2C063; --la-warning-bg: rgba(242, 192, 99, 0.14);
+  --la-danger: #FF8A97;  --la-danger-bg: rgba(255, 138, 151, 0.14);
+  --la-info-bg: rgba(141, 190, 250, 0.14);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --la-duration-fast: 0ms;
+    --la-duration: 0ms;
+    --la-duration-slow: 0ms;
+  }
+}

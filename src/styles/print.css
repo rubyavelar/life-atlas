@@ -1,0 +1,14 @@
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff !important; color: #243B53; }
+  .la-no-print, .la-sidebar, .la-topbar, .la-toasts, .la-skip-link, .la-present__controls { display: none !important; }
+  .la-shell { display: block; }
+  .la-main { padding: 0; max-width: none; }
+  .la-card { box-shadow: none !important; backdrop-filter: none !important; background: #fff !important; border: 1px solid #DCE9FF; break-inside: avoid; }
+  .la-print { padding: 0; max-width: none; }
+  .la-print__page { box-shadow: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: calc(210mm - 24mm); }
+  .la-print__page:last-child { break-after: auto; page-break-after: auto; }
+  .la-print__img { height: 110mm; }
+  a { color: inherit; text-decoration: none; }
+  .la-itinerary-day { break-inside: avoid; }
+}
