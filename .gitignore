@@ -1,0 +1,21 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test artefacts
+e2e/screenshots/
+coverage/
+
+# Personal data — never commit backups or env files
+*backup*.json
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
