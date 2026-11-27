@@ -23,7 +23,7 @@
 
 Lugar escolhido: **Zhangjiajie (Hunan, China)**, as "montanhas de Avatar". Escolhido em vez de Chongqing porque a paisagem (pilares, vales, penhascos, ponte de vidro, elevador no penhasco) pede preposições de lugar o tempo todo.
 
-## Estrutura (11 slides: 1 intro + foco no lugar)
+## Estrutura (13 slides: 1 intro + foco no lugar)
 
 1. Intro: a viagem dos 45 dias (mapa interativo) e o lugar escolhido
 2. Zhangjiajie (capa com números: 3.000+ pilares, elevador de 326 m, 999 degraus)
@@ -32,13 +32,15 @@ Lugar escolhido: **Zhangjiajie (Hunan, China)**, as "montanhas de Avatar". Escol
 5. Bailong Elevator (o "elevador suspenso" no penhasco, recorde do Guinness)
 6. Tianmen Mountain: teleférico e a estrada de 99 curvas
 7. Heaven's Gate, os 999 degraus e as passarelas de vidro
-8. Glass Bridge sobre o Grand Canyon
+8. Tianmen Mountain, o lado radical (wingsuit pelo Heaven's Gate, trilhas no penhasco, passarela de vidro sobre a estrada de 99 curvas, carro que subiu os 999 degraus)
+9. Glass Bridge sobre o Grand Canyon
 9. How can you get there?
 10. What can you do there?
 11. Prepositions of place + Thank you
 
 ## Roteiro de fala
-- As **speaker notes** (tecla **N**) são o texto exato para falar. As preposições aparecem destacadas, e cada slide tem uma **dica de fala** em português.
+- As **speaker notes** (tecla **N**) são o texto para ler, escrito de forma natural e sem cumprimentos. As preposições aparecem destacadas. As dicas de fala em português ficam só no Study kit, não na apresentação.
+- Todas as medidas estão no sistema métrico (metros, quilômetros).
 - O **Study kit** (`#/present/script`) tem o roteiro inteiro, a tabela de preposições (com tradução e o slide onde aparecem), a aba de **pronúncia** e a aba **Só pra mim**.
 - **Só pra mim**: a explicação de como o site foi feito fica fora dos slides e do PDF. Use só se a professora perguntar.
 

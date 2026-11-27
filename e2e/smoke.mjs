@@ -45,6 +45,9 @@ await check(page, '11-not-found', '/nowhere', 'Page not found');
 // Presentation
 await check(page, '20-present-intro', '/present', 'My Dream Asian Adventure');
 results.push(`${(await page.locator('body').innerText()).includes('ENGLISH PRESENTATION') ? 'FAIL' : 'PASS'}  No "English presentation" label`);
+await page.keyboard.press('n'); await page.waitForTimeout(200);
+results.push(`${/Dica|Good morning/.test(await page.locator('.la-present__notes').innerText()) ? 'FAIL' : 'PASS'}  Notes have no tips and no greeting`);
+await page.keyboard.press('n');
 await page.getByRole('button', { name: /Busan, 2 days/ }).click();
 await page.waitForTimeout(300);
 results.push(`${(await page.locator('.la-map-info').innerText()).includes('Busan') ? 'PASS' : 'FAIL'}  Map click shows city info`);
@@ -69,13 +72,13 @@ await page.screenshot({ path: `${out}25-present-overview.png` });
 await page.keyboard.press('Escape');
 await page.keyboard.press('End');
 await page.waitForTimeout(700);
-results.push(`${(await page.locator('body').innerText()).includes('Do you have any questions?') ? 'PASS' : 'FAIL'}  End jumps to last slide`);
+results.push(`${(await page.locator('body').innerText()).includes('Thank you!') ? 'PASS' : 'FAIL'}  End jumps to last slide`);
 results.push(`${(await page.locator('body').innerText()).includes('How I built') ? 'FAIL' : 'PASS'}  No making-of slide`);
 await page.screenshot({ path: `${out}26-present-last.png` });
 await page.reload();
 await page.waitForTimeout(800);
-results.push(`${(await page.locator('body').innerText()).includes('Do you have any questions?') ? 'PASS' : 'FAIL'}  Refresh keeps the current slide`);
-for (const n of [4, 5, 6, 7, 8, 9, 10, 11]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
+results.push(`${(await page.locator('body').innerText()).includes('Thank you!') ? 'PASS' : 'FAIL'}  Refresh keeps the current slide`);
+for (const n of [2, 4, 5, 6, 7, 8, 9, 10, 11, 12]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
 
 await check(page, '30-study', '/present/script', 'Speaker script');
 await page.getByRole('tab', { name: 'Só pra mim' }).click();

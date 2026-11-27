@@ -7,11 +7,12 @@ import { allCities } from '../src/lib/trip';
 import { GLOSSARY } from '../src/data/glossary';
 
 test('one intro slide plus the Zhangjiajie focus, unique ids', () => {
-  assert.equal(SLIDES.length, 12);
+  assert.equal(SLIDES.length, 13);
   assert.equal(new Set(SLIDES.map((s) => s.id)).size, SLIDES.length);
   assert.equal(SLIDES[0].id, 'intro');
   assert.ok(!SLIDES.some((s) => /english presentation/i.test(s.kicker)), 'no "English presentation" label');
   assert.ok(!SLIDES.some((s) => /how I built/i.test(s.title + s.notes)), 'the making-of stays out of the slides');
+  assert.ok(!SLIDES.some((s) => /good morning|any questions|\d[\d,]*\s*(ft|feet|foot|miles?)\b/i.test(`${s.title} ${s.subtitle ?? ''} ${s.notes} ${(s.bullets ?? []).join(' ')}`)), 'natural text, metric units');
 });
 
 test('the script uses many prepositions of place', () => {
