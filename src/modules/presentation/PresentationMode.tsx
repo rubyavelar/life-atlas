@@ -5,6 +5,7 @@ import { href, navigate } from '../../lib/router';
 import { createDemoTrip } from '../../data/asianAdventure';
 import { allCities } from '../../lib/trip';
 import { SlideView } from './SlideView';
+import { highlightPrepositions } from './Speak';
 
 function initialIndex(): number {
   const m = window.location.hash.match(/[?&]s=(\d+)/);
@@ -33,7 +34,7 @@ export function PresentationMode() {
     // Keep the slide in the URL so a refresh returns to the same slide.
     const url = `#/present?s=${index + 1}`;
     if (/^#\/present(\?|$)/.test(window.location.hash) && window.location.hash !== url) window.history.replaceState(null, '', url);
-    document.title = `${index + 1}/${SLIDES.length} · ${SLIDES[index].title} — Life Atlas`;
+    document.title = `${index + 1}/${SLIDES.length} · ${SLIDES[index].title}, Life Atlas`;
   }, [index]);
 
   useEffect(() => {
@@ -106,7 +107,8 @@ export function PresentationMode() {
       {notes && (
         <aside className="la-present__notes" aria-label="Speaker notes">
           <div className="la-row-between"><strong>Speaker notes · slide {index + 1}</strong><span className="la-xs">Press N to hide</span></div>
-          <p>{slide.notes}</p>
+          <p>{highlightPrepositions(slide.notes)}</p>
+          {slide.tip && <p className="la-present__tip"><strong>Dica:</strong> {slide.tip}</p>}
         </aside>
       )}
 
@@ -139,8 +141,8 @@ export function PresentationMode() {
               <li key={s.id}>
                 <button type="button" className={`la-thumb ${i === index ? 'is-current' : ''}`} onClick={() => { go(i); setOverview(false); }}>
                   <span className="la-thumb__num">{i + 1}</span>
-                  <span className="la-thumb__kicker">{s.kicker}</span>
-                  <span className="la-thumb__title">{s.flag} {s.title}</span>
+                  <span className="la-thumb__kicker">{s.kicker || 'Introduction'}</span>
+                  <span className="la-thumb__title">{s.title}</span>
                 </button>
               </li>
             ))}

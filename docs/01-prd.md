@@ -48,7 +48,7 @@ Dashboard · Travel Planner · Presentation Mode · Wishlist · Goals & Savings 
 - **US-P1** Como estudante, quero apresentar no navegador, em tela cheia, com setas do teclado.
   - ✅ Rota pública `#/present`; ← → Espaço Home End; F tela cheia; N notas; O visão geral; swipe no celular; o slide atual fica na URL (`?s=5`) e sobrevive ao *refresh*.
 - **US-P2** Quero speaker notes e um roteiro para estudar.
-  - ✅ 15 slides com notas (A2–B1); página *Study kit* com roteiro, frases úteis destacadas, glossário pesquisável e créditos.
+  - ✅ 11 slides (1 intro + Zhangjiajie) com roteiro de fala (A2–B1), preposições de lugar destacadas, áudio de pronúncia; *Study kit* com roteiro, preposições, pronúncia, glossário, créditos e nota privada.
 - **US-P3** Quero exportar para PDF.
   - ✅ `#/present/print` com layout A4 paisagem e opção de incluir notas → “Salvar como PDF”.
 

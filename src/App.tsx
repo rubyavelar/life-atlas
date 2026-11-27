@@ -33,7 +33,7 @@ export function App() {
   const { status, error } = useStore();
 
   useEffect(() => {
-    if (!path.startsWith('/present')) document.title = `${TITLES[path] ?? 'Trip'} — Life Atlas`;
+    if (!path.startsWith('/present')) document.title = `${TITLES[path] ?? 'Trip'}, Life Atlas`;
     window.scrollTo(0, 0);
     if (!path.startsWith('/present')) document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);

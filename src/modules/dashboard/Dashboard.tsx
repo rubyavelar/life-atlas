@@ -43,7 +43,7 @@ export function Dashboard() {
           {data.preferences.shortcuts.map((id) => (
             <a key={id} className="la-shortcut" href={href(SHORTCUTS[id].path)}>{SHORTCUTS[id].icon}<span>{SHORTCUTS[id].label}</span></a>
           ))}
-          {!data.preferences.shortcuts.length && <p className="la-muted la-small">No shortcuts — click “Customize”.</p>}
+          {!data.preferences.shortcuts.length && <p className="la-muted la-small">No shortcuts, click “Customize”.</p>}
         </div>
       </Card>
 
@@ -101,7 +101,7 @@ export function Dashboard() {
         <Card className="la-col-4" title="Upcoming" icon={<LuCalendarDays />}>
           <MiniCalendar tasks={data.planner.tasks} tripDays={trip ? trip.days.map((d) => ({ date: dateOfDay(trip, d.day), label: cityById(trip, d.cityId)?.name ?? '' })) : []} />
           <ul className="la-small" style={{ marginTop: 12 }}>
-            {upcoming.map((t) => <li key={t.id}>{formatDate(t.due)} — {t.title}</li>)}
+            {upcoming.map((t) => <li key={t.id}>{formatDate(t.due)}, {t.title}</li>)}
             {!upcoming.length && <li className="la-muted">No dated tasks ahead.</li>}
           </ul>
         </Card>
@@ -119,7 +119,7 @@ export function Dashboard() {
           ) : <EmptyState icon={<LuHeart />} title="Wishlist is empty" />}
         </Card>
 
-        <Card className="la-col-12" title="Finance summary" icon={<LuWallet />} actions={finance.provider.isMock ? <Badge intent="warning">Mock adapter — fictional numbers</Badge> : null}>
+        <Card className="la-col-12" title="Finance summary" icon={<LuWallet />} actions={finance.provider.isMock ? <Badge intent="warning">Mock adapter, fictional numbers</Badge> : null}>
           {finance.status === 'loading' && <div className="la-grid">{[1, 2, 3, 4].map((i) => <div key={i} className="la-col-3"><Skeleton height={14} width="60%" /><div style={{ height: 8 }} /><Skeleton height={28} /></div>)}</div>}
           {finance.status === 'error' && <p className="la-muted">Finance data unavailable: {finance.error}. <Button small minimal onClick={finance.reload}>Retry</Button></p>}
           {finance.status === 'ready' && finance.snapshot && (

@@ -83,3 +83,12 @@ Os totais incluem os trechos entre cidades listados abaixo. A base diária é di
 | Trem Furongzhen → Changsha | CN¥ 187–203 | estimativa com fonte |
 
 Ingressos de atrações (Grand Palace, Tianmen, Glass Bridge etc.) estão dentro da fatia “atividades” e **não** foram pesquisados um a um.
+
+## Paperwork tab (burocracia) — pesquisado em 27/11/2026
+Aba **Paperwork** da viagem (`src/data/bureaucracy.ts`): regras de entrada, cartões de chegada (TDAC, Visit Japan Web, K-ETA dispensa o e-Arrival da Coreia, Arrival Card online da China), vacinas (CDC Yellow Book 2026 + CIVP de febre amarela), seguro (R$ 12–24/dia → R$ 540–1.080 em 45 dias), passagens internacionais (média GRU↔BKK R$ 6.331–7.975; faixa de planejamento R$ 6.500–10.000 por ser multi-city, **suposição**), hospedagem por noite (orçamento diário × 40%, **suposição**) e volta ao Brasil (e-DBV, cota de US$ 1.000, dinheiro acima de US$ 10.000).
+
+## Itinerário: "What I need" e "Plan B"
+`src/data/activityGuide.ts` liga cada atividade principal a "o que preciso" (ingresso, roupa, transporte) e a um plano B (fechado, chuva, esgotado). Sem horários nem preços específicos, porque mudam. Os dados salvos no navegador são atualizados pela migração v2 sem apagar o que você escreveu.
+
+## Coreia e Vietnã
+A Coreia já tinha 5 dias (Seoul 3 + Busan 2), então não sobraram dias para o Vietnã. Opções futuras: tirar 2–3 dias da Tailândia ou da China, ou estender a viagem.

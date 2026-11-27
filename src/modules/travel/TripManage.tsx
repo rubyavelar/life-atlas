@@ -28,7 +28,7 @@ export function ChecklistTab({ trip, update }: { trip: Trip; update: Update }) {
       <Card>
         <div className="la-row-between"><strong>{done} of {trip.checklist.length} done</strong><span className="la-num">{Math.round(pct)}%</span></div>
         <ProgressBar value={pct} label="Checklist progress" success={pct === 100} />
-        {trip.isDemo && <p className="la-xs la-muted" style={{ marginTop: 8 }}>Entry rules researched on 2026-11-27 for Brazilian passport holders. Rules change — confirm on official sites before travelling.</p>}
+        {trip.isDemo && <p className="la-xs la-muted" style={{ marginTop: 8 }}>Entry rules researched on 2026-11-27 for Brazilian passport holders. Rules change, confirm on official sites before travelling.</p>}
       </Card>
       {(Object.keys(GROUP_LABEL) as ChecklistGroup[]).map((g) => {
         const items = trip.checklist.filter((c) => c.group === g);
@@ -42,7 +42,7 @@ export function ChecklistTab({ trip, update }: { trip: Trip; update: Update }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <span className={item.done ? 'la-done' : ''}>{item.label}</span>
                     {item.note && <p className="la-xs la-muted">{item.note}</p>}
-                    {item.sourceIds?.length ? <p className="la-source-note">{item.sourceIds.map((id) => { const s = sourceById(id); return s ? <a key={id} href={s.url} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{s.title.split(' — ')[0]}</a> : null; })}</p> : null}
+                    {item.sourceIds?.length ? <p className="la-source-note">{item.sourceIds.map((id) => { const s = sourceById(id); return s ? <a key={id} href={s.url} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{s.title.split(': ')[0]}</a> : null; })}</p> : null}
                   </div>
                   <Button small minimal iconOnly icon={<LuTrash2 />} onClick={() => update((t) => ({ ...t, checklist: t.checklist.filter((c) => c.id !== item.id) }))}>Remove item</Button>
                 </li>
@@ -75,7 +75,7 @@ export function BookingsTab({ trip, update }: { trip: Trip; update: Update }) {
         <Button intent="primary" icon={<LuPlus />} onClick={() => setEditing('new')}>Add booking</Button>
       </div>
       {sorted.length === 0 ? (
-        <Card><EmptyState icon={<LuTicket />} title="No bookings recorded" description={trip.isDemo ? 'The demo trip intentionally has no bookings — nothing has been reserved.' : 'Add a reservation when you make one.'} /></Card>
+        <Card><EmptyState icon={<LuTicket />} title="No bookings recorded" description={trip.isDemo ? 'Nothing has been reserved yet. Add each reservation here when you make it.' : 'Add a reservation when you make one.'} /></Card>
       ) : (
         <div className="la-table-wrap">
           <table className="la-table">
@@ -86,8 +86,8 @@ export function BookingsTab({ trip, update }: { trip: Trip; update: Update }) {
                   <td>{formatDate(b.date)}</td>
                   <td><Badge neutral>{BOOKING_LABEL[b.type]}</Badge></td>
                   <td><strong>{b.title}</strong>{b.confirmationCode && <span className="la-xs la-muted"><br />Code: {b.confirmationCode}</span>}{b.notes && <span className="la-xs la-muted"><br />{b.notes}</span>}</td>
-                  <td>{b.cityId ? cityById(trip, b.cityId)?.name : '—'}</td>
-                  <td className="la-num">{typeof b.cost === 'number' ? formatMoney(b.cost, b.currency ?? 'BRL') : '—'}</td>
+                  <td>{b.cityId ? cityById(trip, b.cityId)?.name : '-'}</td>
+                  <td className="la-num">{typeof b.cost === 'number' ? formatMoney(b.cost, b.currency ?? 'BRL') : '-'}</td>
                   <td><EstimateBadge status={b.status} /></td>
                   <td className="la-row" style={{ flexWrap: 'nowrap' }}>
                     <Button small minimal onClick={() => setEditing(b)}>Edit</Button>
@@ -126,7 +126,7 @@ function BookingModal({ trip, booking, onClose, onSave }: { trip: Trip; booking:
         <SelectField label="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as BookingType })} options={Object.entries(BOOKING_LABEL).map(([value, label]) => ({ value, label }))} />
         <TextField label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         <TextField className="la-span-2" label="Description" value={form.title} error={error} onChange={(e) => { setForm({ ...form, title: e.target.value }); setError(null); }} placeholder="e.g. Hotel in Kyoto, 3 nights" />
-        <SelectField label="City" value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value })} options={[{ value: '', label: '—' }, ...allCities(trip).map((c) => ({ value: c.id, label: c.name }))]} />
+        <SelectField label="City" value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value })} options={[{ value: '', label: '-' }, ...allCities(trip).map((c) => ({ value: c.id, label: c.name }))]} />
         <TextField label="Confirmation code" value={form.confirmationCode} onChange={(e) => setForm({ ...form, confirmationCode: e.target.value })} hint="Stored only in this browser" />
         <TextField label="Cost" inputMode="decimal" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
         <SelectField label="Currency" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as CurrencyCode })} options={['BRL', 'USD', 'THB', 'JPY', 'KRW', 'CNY'].map((c) => ({ value: c, label: c }))} />
@@ -189,7 +189,7 @@ function rebuildDays(countries: TripCountry[], existing: ItineraryDay[]): Itiner
     for (const city of country.cities) {
       const prior = existing.filter((d) => d.cityId === city.id).sort((a, b) => a.day - b.day);
       for (let i = 0; i < city.days; i++) {
-        const base = prior[i] ?? { day: 0, cityId: city.id, title: `${city.name} — day ${i + 1}`, activities: [] };
+        const base = prior[i] ?? { day: 0, cityId: city.id, title: `${city.name}, day ${i + 1}`, activities: [] };
         days.push({ ...base, day: n++ });
       }
     }
@@ -230,7 +230,7 @@ export function DestinationsTab({ trip, update }: { trip: Trip; update: Update }
 
   return (
     <div className="la-stack-lg">
-      {trip.isDemo && <Callout intent="primary" title="Editing the demo">Changes here rebuild the day numbering. You can always restore the original demo in Settings.</Callout>}
+      {trip.isDemo && <Callout intent="primary" title="Editing the route">Changes here rebuild the day numbering. You can restore the original plan in Settings.</Callout>}
       {trip.countries.length === 0 ? (
         <Card><EmptyState icon={<LuMapPin />} title="No destinations" description="Add a country, then its cities. Itinerary days are created from each city's number of days." /></Card>
       ) : trip.countries.map((country) => (
@@ -264,7 +264,7 @@ export function DestinationsTab({ trip, update }: { trip: Trip; update: Update }
         </Card>
         <Card className="la-col-6" title="Add city">
           <form className="la-form-grid" onSubmit={(e) => { e.preventDefault(); addCity(); }}>
-            <SelectField label="Country" value={cityForm.countryCode} onChange={(e) => setCityForm({ ...cityForm, countryCode: e.target.value })} options={[{ value: '', label: '—' }, ...trip.countries.map((c) => ({ value: c.code, label: `${c.flag} ${c.name}` }))]} />
+            <SelectField label="Country" value={cityForm.countryCode} onChange={(e) => setCityForm({ ...cityForm, countryCode: e.target.value })} options={[{ value: '', label: '-' }, ...trip.countries.map((c) => ({ value: c.code, label: `${c.flag} ${c.name}` }))]} />
             <TextField label="City" value={cityForm.name} onChange={(e) => setCityForm({ ...cityForm, name: e.target.value })} />
             <TextField label="Latitude" inputMode="decimal" value={cityForm.lat} onChange={(e) => setCityForm({ ...cityForm, lat: e.target.value })} hint="e.g. 21.03" />
             <TextField label="Longitude" inputMode="decimal" value={cityForm.lng} onChange={(e) => setCityForm({ ...cityForm, lng: e.target.value })} hint="e.g. 105.85" />
@@ -290,7 +290,7 @@ export function SourcesTab({ trip }: { trip: Trip }) {
     <Card title="Sources">
       {list.length === 0 ? <p className="la-muted">This trip does not reference external sources yet.</p> : (
         <>
-          <p className="la-small la-muted">Research consulted on 2026-11-27. Schedules, fares and entry rules change — always re-check before booking.</p>
+          <p className="la-small la-muted">Research consulted on 2026-11-27. Schedules, fares and entry rules change, always re-check before booking.</p>
           <ol className="la-sources">
             {list.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> <span className="la-xs la-muted">· accessed {formatDate(s.accessed)}</span></li>)}
           </ol>

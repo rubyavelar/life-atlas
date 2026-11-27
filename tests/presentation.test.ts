@@ -1,14 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SLIDES } from '../src/data/presentation';
+import { PRONUNCIATIONS, SLIDES, prepositionsIn } from '../src/data/presentation';
 import { photoById, photoUrl } from '../src/data/photos';
 import { createDemoTrip } from '../src/data/asianAdventure';
 import { allCities } from '../src/lib/trip';
 import { GLOSSARY } from '../src/data/glossary';
 
-test('there are 15 slides with unique ids', () => {
-  assert.equal(SLIDES.length, 15);
-  assert.equal(new Set(SLIDES.map((s) => s.id)).size, 15);
+test('one intro slide plus the Zhangjiajie focus, unique ids', () => {
+  assert.equal(SLIDES.length, 11);
+  assert.equal(new Set(SLIDES.map((s) => s.id)).size, SLIDES.length);
+  assert.equal(SLIDES[0].id, 'intro');
+  assert.ok(!SLIDES.some((s) => /english presentation/i.test(s.kicker)), 'no "English presentation" label');
+  assert.ok(!SLIDES.some((s) => /how I built/i.test(s.title + s.notes)), 'the making-of stays out of the slides');
+});
+
+test('the script uses many prepositions of place', () => {
+  const all = new Set(SLIDES.flatMap((s) => prepositionsIn(s.notes)));
+  assert.ok(all.size >= 20, `only ${all.size} prepositions`);
+  assert.deepEqual(prepositionsIn('The bridge goes across the canyon, in front of the cliff.'), ['in front of', 'across']);
+});
+
+test('every name with an audio button has a pronunciation', () => {
+  for (const s of SLIDES) for (const t of s.say ?? []) assert.ok(PRONUNCIATIONS[t], `${s.id}: ${t}`);
 });
 
 test('every slide has speaker notes and short bullets', () => {
@@ -19,12 +32,10 @@ test('every slide has speaker notes and short bullets', () => {
   }
 });
 
-test('photos and cities referenced by slides exist', () => {
+test('photos referenced by slides exist and the locator cities are in the trip', () => {
   const cityIds = new Set(allCities(createDemoTrip()).map((c) => c.id));
-  for (const s of SLIDES) {
-    if (s.photoId) assert.ok(photoById(s.photoId), `${s.id}: photo ${s.photoId}`);
-    for (const c of s.cityIds ?? []) assert.ok(cityIds.has(c), `${s.id}: city ${c}`);
-  }
+  for (const s of SLIDES) if (s.photoId) assert.ok(photoById(s.photoId), `${s.id}: photo ${s.photoId}`);
+  for (const c of ['ckg', 'zjj', 'csx', 'sha', 'pek']) assert.ok(cityIds.has(c), c);
 });
 
 test('photo urls point to Wikimedia Commons thumbnails', () => {

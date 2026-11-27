@@ -1,10 +1,33 @@
 /**
- * Presentation Mode content — English homework.
- * Language level: A2–B1. Short on-slide text; the speaker notes are the oral
- * script to study. Target length ≈ 30–60 seconds per slide.
+ * Presentation Mode content: English homework (A2–B1).
+ *
+ * Homework brief: present one specific landscape / tourist spot, with
+ * pictures, describing its elements, how to visit it and what to do there,
+ * using as many prepositions of place as possible.
+ *
+ * Structure: 1 intro slide (the 45-day dream trip) + a focus on
+ * Zhangjiajie (Hunan, China). On-slide text is short; the speaker notes are
+ * the oral script, written the way it should be spoken. Prepositions are
+ * detected automatically and highlighted in the script.
+ *
+ * Facts come from the sources listed in docs/15-presentation-guide.md
+ * (Guinness World Records, Wikipedia, UNESCO, operator and travel guides).
  */
 
-export type SlideLayout = 'cover' | 'photo' | 'map' | 'split' | 'plan' | 'tech' | 'end';
+export type SlideLayout = 'cover' | 'photo' | 'map' | 'locator' | 'tiles' | 'end';
+
+export interface Pronunciation {
+  /** Name as written on the slide. */
+  term: string;
+  /** Text read by the native voice (Chinese characters for Chinese names). */
+  native: string;
+  /** BCP-47 language of the native voice. */
+  lang: string;
+  /** Romanization with tones, when it exists. */
+  pinyin?: string;
+  /** How to say it, written for a Portuguese speaker. */
+  hint: string;
+}
 
 export interface Slide {
   id: string;
@@ -13,124 +36,184 @@ export interface Slide {
   title: string;
   subtitle?: string;
   photoId?: string;
-  flag?: string;
   bullets?: string[];
-  /** Useful phrase highlighted on the slide. */
-  phrase?: string;
+  /** Big numbers for the cover. */
+  stats?: { value: number; suffix?: string; label: string }[];
+  /** Icons for the tiles layout. */
+  iconSet?: 'route' | 'activities';
+  /** Names with an audio button. */
+  say?: string[];
   funFact?: string;
-  cityIds?: string[];
+  /** Oral script, written the way it should be spoken. */
   notes: string;
+  /** Delivery tip, in Portuguese, for the speaker only. */
+  tip?: string;
 }
+
+/** Pronunciation dictionary, keyed by term. */
+export const PRONUNCIATIONS: Record<string, Pronunciation> = {
+  Zhangjiajie: { term: 'Zhangjiajie', native: '张家界', lang: 'zh-CN', pinyin: 'Zhāngjiājiè', hint: 'djang-djia-djiê' },
+  Hunan: { term: 'Hunan', native: '湖南', lang: 'zh-CN', pinyin: 'Húnán', hint: 'rú-nan (o "h" soa como o "r" de "rato")' },
+  Wulingyuan: { term: 'Wulingyuan', native: '武陵源', lang: 'zh-CN', pinyin: 'Wǔlíngyuán', hint: 'u-lin-iuén' },
+  Yuanjiajie: { term: 'Yuanjiajie', native: '袁家界', lang: 'zh-CN', pinyin: 'Yuánjiājiè', hint: 'iuén-djia-djiê' },
+  Bailong: { term: 'Bailong', native: '百龙', lang: 'zh-CN', pinyin: 'Bǎilóng', hint: 'bai-lóng' },
+  'Tianmen Mountain': { term: 'Tianmen Mountain', native: '天门山', lang: 'zh-CN', pinyin: 'Tiānmén Shān', hint: 'tién-mên shan (em chinês); "mauntin" em inglês' },
+  Changsha: { term: 'Changsha', native: '长沙', lang: 'zh-CN', pinyin: 'Chángshā', hint: 'tchang-shá' },
+  Chongqing: { term: 'Chongqing', native: '重庆', lang: 'zh-CN', pinyin: 'Chóngqìng', hint: 'tchóng-tchíng' },
+  Furong: { term: 'Furong', native: '芙蓉', lang: 'zh-CN', pinyin: 'Fúróng', hint: 'fu-róng' },
+  "Heaven's Gate": { term: "Heaven's Gate", native: "Heaven's Gate", lang: 'en-US', hint: 'RÉ-vens gueit' },
+  'Hallelujah Mountain': { term: 'Hallelujah Mountain', native: 'Hallelujah Mountain', lang: 'en-US', hint: 'ré-le-LÚ-ia MAUN-tin' },
+  'Golden Whip Stream': { term: 'Golden Whip Stream', native: 'Golden Whip Stream', lang: 'en-US', hint: 'GÔL-den uíp strím' },
+};
 
 export const SLIDES: Slide[] = [
   {
-    id: 'cover', layout: 'cover', kicker: 'English presentation', title: 'My Dream Asian Adventure', subtitle: '45 days · 4 countries · 16 stops', photoId: 'cover',
-    notes: 'Good morning, everyone. Today I would like to present my dream trip. It is called "My Dream Asian Adventure". I am planning to travel for forty-five days across four countries: Thailand, Japan, South Korea and China. I also built this presentation as a website, so I will show you how I made it at the end.',
+    id: 'intro', layout: 'map', kicker: '', title: 'My Dream Asian Adventure',
+    subtitle: '45 days · 4 countries · 1 favourite place',
+    say: ['Zhangjiajie'],
+    notes: 'Good morning, everyone. My dream is to travel around Asia for forty-five days. On this map, you can see my route. I start in Thailand, in the south-east of Asia. Then I fly to Japan and South Korea, and I finish my trip in China. There are many stops on my route, but today I am going to talk about only one place: Zhangjiajie. It is in the middle of China, and it is my favourite place of the whole trip. Why? Because it looks like a different planet!',
+    tip: 'Aponte para o mapa enquanto fala os países. Faça uma pausa antes de dizer "Zhangjiajie" para criar expectativa.',
   },
   {
-    id: 'why', layout: 'split', kicker: 'Introduction', title: 'Why I want to visit Asia', photoId: 'fushimi',
-    bullets: ['Ancient temples and modern cities', 'Amazing food: street food, ramen, hot pot', 'Beautiful nature: islands and mountains', 'Different cultures and languages'],
-    phrase: 'My dream is to…',
-    notes: 'Why Asia? My dream is to see places that are very different from Brazil. In Asia, there are ancient temples next to very modern cities. I love food, and I would love to try Thai street food, Japanese ramen and Chinese hot pot. There are also incredible landscapes, like tropical islands and giant mountains. Finally, I want to learn about new cultures and maybe a few words in other languages.',
+    id: 'cover', layout: 'cover', kicker: 'My favourite place', title: 'Zhangjiajie', subtitle: 'The "Avatar Mountains" · Hunan, China', photoId: 'tianzi',
+    stats: [{ value: 3000, suffix: '+', label: 'stone pillars' }, { value: 326, suffix: ' m', label: 'glass elevator' }, { value: 999, label: 'steps to Heaven' }],
+    say: ['Zhangjiajie', 'Hunan'],
+    notes: 'This is Zhangjiajie. It is a city and a famous natural area in Hunan Province, in China. Zhangjiajie is famous for its giant stone pillars. There are more than three thousand pillars in the area! Many people say that these mountains inspired the floating mountains in the movie Avatar. It is also a UNESCO World Heritage Site, so the nature here is protected.',
+    tip: 'Leia os três números do slide em voz alta: "three thousand pillars, three hundred and twenty-six metres, nine hundred and ninety-nine steps".',
   },
   {
-    id: 'route', layout: 'map', kicker: 'The journey', title: 'The 45-day route',
-    bullets: ['Thailand · 15 days', 'Japan · 10 days', 'South Korea · 5 days', 'China · 15 days'],
-    phrase: 'First… After that… Finally…',
-    notes: 'This is my route. First, I want to spend fifteen days in Thailand. After that, I would like to fly to Japan for ten days. Then I will visit South Korea for five days. Finally, I plan to finish my trip in China, with fifteen days there. I will travel by plane, by train, by bus and by boat. You can click on each city on the map.',
+    id: 'where', layout: 'locator', kicker: 'Location', title: 'Where is it?',
+    bullets: ['In Hunan Province, in south-central China', 'Between Chongqing and Changsha', 'Wulingyuan: north of the city', 'Tianmen Mountain: near the city centre'],
+    say: ['Hunan', 'Chongqing', 'Changsha', 'Wulingyuan'],
+    notes: 'Where is Zhangjiajie? It is in Hunan Province, in the south-central part of China. On the map, you can see that Zhangjiajie is between Chongqing and Changsha. Chongqing is to the west, and Changsha, the capital of Hunan, is to the east. The famous national park, in the Wulingyuan area, is north of the city, about one hour by bus. And Tianmen Mountain is very near the city centre. You can see it from the streets of the city.',
+    tip: 'Mostre com o dedo: oeste (Chongqing), leste (Changsha), Zhangjiajie no meio. "Between" é a preposição principal deste slide.',
   },
   {
-    id: 'bangkok', layout: 'photo', kicker: 'Thailand · Days 1–7', title: 'Bangkok & Chiang Mai', flag: '🇹🇭', photoId: 'watarun', cityIds: ['bkk', 'cnx'],
-    bullets: ['Grand Palace, Wat Pho & Wat Arun', 'Floating markets and Chinatown', 'Temples and mountains in Chiang Mai'],
-    phrase: 'This place is famous for…',
-    funFact: 'Bangkok’s full ceremonial name is one of the longest place names in the world.',
-    notes: 'My adventure starts in Bangkok, the capital of Thailand. This place is famous for its beautiful temples. I would love to see the Grand Palace, Wat Pho and Wat Arun, the Temple of Dawn. I also want to visit a floating market and eat street food in Chinatown. After that, I will fly north to Chiang Mai. There are many historic temples there, and I want to see Doi Inthanon, the highest mountain in Thailand.',
+    id: 'landscape', layout: 'photo', kicker: 'The landscape', title: 'A forest of stone pillars', photoId: 'huangshizhai',
+    bullets: ['Pillars among the clouds', 'Trees on top of the pillars', 'Streams at the bottom of the valleys', 'Mist between the mountains'],
+    say: ['Wulingyuan', 'Hallelujah Mountain'],
+    funFact: 'Many pillars are more than 200 metres tall, taller than a 60-floor building.',
+    notes: 'Now let’s look at the landscape. In Wulingyuan, there are thousands of tall stone pillars. Many of them are over two hundred metres high. On top of the pillars, there are trees and small plants. Between the pillars, there are deep valleys, and at the bottom of the valleys, there are streams and waterfalls. Behind the first pillars, there are more pillars, and behind those, even more. On many days, there is mist among the mountains, so the tops of the pillars look like they are floating above the clouds. One of them is now called Avatar Hallelujah Mountain.',
+    tip: 'Descreva a foto de cima para baixo: "on top of" (árvores), "between" (vales), "at the bottom of" (riachos).',
   },
   {
-    id: 'islands', layout: 'photo', kicker: 'Thailand · Days 8–15', title: 'Tropical islands', flag: '🇹🇭', photoId: 'mayabay', cityIds: ['hkt', 'ppi', 'kbv'],
-    bullets: ['Phuket Old Town & Phang Nga Bay', 'Maya Bay and snorkeling on Phi Phi', 'Railay Beach and limestone cliffs in Krabi'],
-    phrase: 'There are…',
-    funFact: 'Maya Bay was closed for years so the coral and the beach could recover.',
-    notes: 'Then I will go to the south of Thailand. There are beautiful islands with clear water. In Phuket, I want to walk in the colourful Old Town and take a boat tour in Phang Nga Bay. Next, I will take a ferry to the Phi Phi Islands to see Maya Bay and go snorkeling. Finally, I will relax in Krabi, at Railay Beach. There are huge limestone cliffs there. It looks like paradise.',
+    id: 'bailong', layout: 'photo', kicker: 'A world record', title: 'The Bailong Elevator', photoId: 'zhangjiajie',
+    bullets: ['On the side of a huge cliff', 'Part inside the mountain, part outside', 'From the valley to the top: 1.5 minutes', 'The world’s tallest outdoor elevator'],
+    say: ['Bailong', 'Yuanjiajie'],
+    funFact: 'Without the elevator, the walk up takes about two hours.',
+    notes: 'This is one of the most amazing things in the park: the Bailong Elevator. It is the tallest outdoor elevator in the world. It is three hundred and twenty-six metres high. The elevator is built on the side of a huge cliff. The lower part is inside the mountain, and the upper part is outside, in front of the cliff, and it is made of glass. You get in at the bottom, near the valley, and in about one and a half minutes you arrive at the top, at Yuanjiajie. Through the glass walls, you can see the pillars below you.',
+    tip: 'Contraste "inside the mountain" com "outside". Este é o "elevador suspenso" de que você lembrou.',
   },
   {
-    id: 'tokyo', layout: 'photo', kicker: 'Japan · Days 16–19', title: 'Tokyo, the modern city', flag: '🇯🇵', photoId: 'shibuya', cityIds: ['tyo'],
-    bullets: ['Shibuya Crossing and Shinjuku', 'Akihabara: anime and games', 'Asakusa and the Senso-ji Temple'],
-    phrase: 'I would like to visit…',
-    funFact: 'At busy times, thousands of people can cross Shibuya Crossing at the same time.',
-    notes: 'After Thailand, I would like to visit Japan. My first stop is Tokyo. Tokyo is huge, modern and very organized. I want to see Shibuya Crossing, the most famous crossing in the world. I would also like to visit Akihabara, the area for anime, games and electronics. But Tokyo is also traditional: in Asakusa there is the Senso-ji Temple, which is very old.',
+    id: 'cablecar', layout: 'photo', kicker: 'Tianmen Mountain', title: 'Up the mountain by cable car', photoId: 'tianmen-road',
+    bullets: ['From the city centre to the top', 'Over houses, roads and forests', 'More than 7 km, about 30 minutes', 'A road with 99 bends below'],
+    say: ['Tianmen Mountain'],
+    funFact: 'The Tianmen cable car is often called the longest mountain cable car in the world.',
+    notes: 'Now let’s go to Tianmen Mountain. Its name means Heaven’s Gate Mountain. It is near the centre of Zhangjiajie city. To go up, you can take a very long cable car. It starts in the city, goes over houses, roads and forests, and arrives at the top of the mountain. The ride is more than seven kilometres long, and it takes about thirty minutes. Below the cable car, you can see a crazy road with ninety-nine bends going up the mountain.',
+    tip: 'Faça um gesto de subida com a mão no "goes over... and arrives at the top".',
   },
   {
-    id: 'fuji-kyoto', layout: 'photo', kicker: 'Japan · Days 20–25', title: 'Mount Fuji, Kyoto & Osaka', flag: '🇯🇵', photoId: 'fuji', cityIds: ['kwg', 'kyo', 'osa'],
-    bullets: ['Mount Fuji from Lake Kawaguchi', 'Fushimi Inari and the bamboo forest in Kyoto', 'Street food in Osaka'],
-    phrase: 'I would love to see…',
-    funFact: 'Fushimi Inari has thousands of red torii gates on the mountain.',
-    notes: 'Next, I will take a bus to Lake Kawaguchi. I would love to see Mount Fuji reflected in the lake. Then I plan to go to Kyoto by bullet train. Kyoto is the city of traditions. I want to walk through the red gates of Fushimi Inari and the Arashiyama Bamboo Forest. Finally, I will visit Osaka. It is famous for street food, like takoyaki.',
+    id: 'heavensgate', layout: 'photo', kicker: 'Tianmen Mountain', title: "Heaven's Gate & the 999 steps", photoId: 'tianmen-arch',
+    bullets: ['A giant natural hole in the mountain', '999 steps in front of the cave', 'Escalators inside the mountain', 'Glass skywalks along the cliff'],
+    say: ["Heaven's Gate"],
+    funFact: 'Nine is a special number in Chinese culture. It represents a long life and eternity.',
+    notes: 'In the middle of the mountain, there is a giant natural hole: Heaven’s Gate. It is about one hundred and thirty metres high. In front of the cave, there is a stairway with nine hundred and ninety-nine steps, called the Stairway to Heaven. You can climb up the steps, or you can go up through the mountain, on escalators inside it. Near the top, there are glass skywalks along the edge of the cliff, about one thousand four hundred metres above sea level. You walk on glass, and under your feet, there is only air!',
+    tip: 'Fale "nine hundred and ninety-nine" devagar. Na frase final, olhe para a turma: é o momento de impacto.',
   },
   {
-    id: 'seoul', layout: 'photo', kicker: 'South Korea · Days 26–28', title: 'Seoul, K-pop & culture', flag: '🇰🇷', photoId: 'gyeongbokgung', cityIds: ['sel'],
-    bullets: ['Gyeongbokgung Palace and Bukchon Hanok Village', 'N Seoul Tower at night', 'Gangnam, Hongdae and K-pop'],
-    phrase: 'I am planning to…',
-    funFact: 'You can visit Gyeongbokgung Palace wearing a hanbok, the traditional Korean dress.',
-    notes: 'Then I am planning to fly to Seoul, the capital of South Korea. I want to visit Gyeongbokgung Palace and Bukchon Hanok Village, with its traditional houses. At night, I would like to see the city from N Seoul Tower. I am a big fan of K-pop, especially BLACKPINK, so I want to explore Gangnam and Hongdae, visit K-pop stores and maybe take a dance class.',
+    id: 'glassbridge', layout: 'photo', kicker: 'Zhangjiajie Grand Canyon', title: 'The Glass Bridge', photoId: 'glassbridge',
+    bullets: ['Across the canyon, from cliff to cliff', '430 metres long', 'About 300 metres above the canyon floor', 'Bungee jumping from the middle'],
+    funFact: 'The bridge has a bungee jump that was called the highest in the world.',
+    notes: 'Another amazing place is the Glass Bridge. It is in the Zhangjiajie Grand Canyon, about forty minutes by car from the national park. The bridge goes across the canyon, from one cliff to the opposite cliff. It is four hundred and thirty metres long, and it is about three hundred metres above the bottom of the canyon. The floor is made of glass, so you can look down between your feet and see the trees below you. In the middle of the bridge, very brave people do a bungee jump!',
+    tip: 'Use as mãos para mostrar "from one cliff to the opposite cliff". "Across" e "opposite" são as estrelas aqui.',
   },
   {
-    id: 'busan', layout: 'photo', kicker: 'South Korea · Days 29–30', title: 'Busan by the sea', flag: '🇰🇷', photoId: 'gamcheon', cityIds: ['pus'],
-    bullets: ['Gamcheon Culture Village', 'Haeundae Beach', 'Haedong Yonggungsa, a temple by the sea'],
-    phrase: 'There is…',
-    funFact: 'The KTX bullet train connects Seoul and Busan in less than three hours.',
-    notes: 'After Seoul, I will take the KTX, a fast train, to Busan. Busan is a city by the sea. There is a very colourful neighbourhood called Gamcheon Culture Village. There is also a famous beach, Haeundae. My favourite place is Haedong Yonggungsa, a Buddhist temple built on the rocks next to the ocean.',
+    id: 'getthere', layout: 'tiles', kicker: 'How to visit', title: 'How can you get there?', photoId: 'tianzi', iconSet: 'route',
+    bullets: ['By fast train from Chongqing: 2–3 hours', 'By bus from the city to Wulingyuan: about 1 hour', 'Inside the park: eco-buses, elevator, cable cars', 'Tianmen cable car: from the city centre'],
+    say: ['Chongqing', 'Wulingyuan', 'Furong'],
+    notes: 'How can you get there? On my trip, I will arrive by train from Chongqing. The fast train takes about two to three hours to Zhangjiajie West Station. From the bus station in the city, the bus to Wulingyuan takes about forty-five minutes to one hour. Inside the park, you move around by eco-bus, by elevator and by cable car. To go up Tianmen Mountain, you take the cable car from the city centre. After Zhangjiajie, I will take a short train to Furong Ancient Town, a village next to a waterfall.',
+    tip: 'Siga a ordem dos quatro cartões. "From... to..." e "by train / by bus" também são preposições.',
   },
   {
-    id: 'beijing-shanghai', layout: 'split', kicker: 'China · Days 31–36', title: 'Beijing & Shanghai', flag: '🇨🇳', photoId: 'greatwall', cityIds: ['pek', 'sha'],
-    bullets: ['The Great Wall of China', 'The Forbidden City', 'The Bund and the Pudong skyline', 'Yu Garden'],
-    phrase: 'This place is famous for…',
-    funFact: 'The bullet train from Beijing to Shanghai can do the trip in about 4 hours and 18 minutes.',
-    notes: 'The last country of my trip is China. First, I want to visit Beijing. I would love to walk on the Great Wall of China and visit the Forbidden City, the old palace of the emperors. After that, I will take a bullet train to Shanghai. Shanghai is famous for the Bund, an old street by the river, and for the modern skyscrapers of Pudong. I also want to visit Yu Garden.',
+    id: 'activities', layout: 'tiles', kicker: 'Things to do', title: 'What can you do there?', photoId: 'huangshizhai', iconSet: 'activities',
+    bullets: ['Hike along the Golden Whip Stream', 'Walk across the glass bridge and skywalks', 'Go up by elevator and cable car', 'Watch the clouds around the mountains'],
+    say: ['Golden Whip Stream', 'Yuanjiajie'],
+    notes: 'What can you do there? First, you can hike along the Golden Whip Stream, a quiet path at the bottom of the valley, under the giant pillars. You can walk across the glass bridge and along the glass skywalks, if you are not afraid of heights. You can go up the mountains by elevator and by cable car. And you can stand at a viewpoint early in the morning and watch the clouds around the mountains. For me, the best activity is taking photos at Yuanjiajie, in front of Avatar Hallelujah Mountain.',
+    tip: 'Termine com sua opinião pessoal ("For me, the best activity is...") e sorria.',
   },
   {
-    id: 'chongqing', layout: 'photo', kicker: 'China · Days 37–39', title: 'Chongqing, the futuristic city', flag: '🇨🇳', photoId: 'hongyadong', cityIds: ['ckg'],
-    bullets: ['Hongyadong lit up at night', 'Liziba: a train through a building', 'Spicy Chongqing hot pot'],
-    phrase: 'It looks like…',
-    funFact: 'At Liziba Station, a monorail train passes through the middle of an apartment building!',
-    notes: 'Then I will fly to Chongqing. Chongqing looks like a city from a science fiction movie. It is built on mountains, and there are bridges and buildings everywhere. At night, Hongyadong is full of lights. At Liziba Station, a train goes through a building! I also want to try Chongqing hot pot, but not too spicy!',
-  },
-  {
-    id: 'zhangjiajie', layout: 'photo', kicker: 'China · Days 40–43', title: 'Zhangjiajie & the Avatar Mountains', flag: '🇨🇳', photoId: 'zhangjiajie', cityIds: ['zjj'],
-    bullets: ['Yuanjiajie and Tianzi Mountain', "Tianmen Mountain and Heaven's Gate", 'The Glass Bridge'],
-    phrase: 'I would love to see…',
-    funFact: 'Zhangjiajie became China’s first national forest park in 1982.',
-    notes: 'This is my favourite part of the trip: Zhangjiajie. There are thousands of tall stone pillars, and people say they inspired the floating mountains in the movie Avatar. I would love to see Yuanjiajie and Tianzi Mountain. I also want to visit Tianmen Mountain and Heaven’s Gate, a giant natural hole in the mountain. And if I am brave, I will walk on the Glass Bridge!',
-  },
-  {
-    id: 'furong', layout: 'photo', kicker: 'China · Days 44–45', title: 'Furong Ancient Town', flag: '🇨🇳', photoId: 'furong', cityIds: ['frz', 'csx'],
-    bullets: ['A waterfall in the middle of the town', 'Old wooden houses', 'Beautiful at night'],
-    phrase: 'Finally, I plan to…',
-    funFact: 'Furong Ancient Town is built on a cliff, right next to a big waterfall.',
-    notes: 'Finally, I plan to visit Furong Ancient Town. It is a small, historic town built on a cliff, and there is a big waterfall right in the town. The old wooden houses and the lights at night are beautiful. On the last day, I will take a train to Changsha and fly back home.',
-  },
-  {
-    id: 'plan', layout: 'plan', kicker: 'Making it real', title: 'How I plan to make this dream possible', photoId: 'gamcheon',
-    bullets: ['Save money every month with a clear goal', 'Compare prices and buy tickets early', 'Prepare documents: passport, visas, insurance', 'Study English to communicate on the trip'],
-    phrase: 'I am planning to…',
-    notes: 'A trip like this is expensive, so I need a plan. I am planning to save money every month, and I created a savings goal in my app. I will compare prices and buy tickets early. I also need to prepare documents, like my passport and travel insurance. And of course, I will keep studying English, because English helps me communicate in every country.',
-  },
-  {
-    id: 'tech', layout: 'tech', kicker: 'Behind the project', title: 'How I built this project',
-    bullets: ['React + TypeScript web app', 'Code on GitHub, website on GitHub Pages', 'AI-assisted development', 'Research with real sources'],
-    phrase: 'I used… to…',
-    notes: 'Finally, I want to tell you how I built this project. This presentation is part of a web application called Life Atlas, which I use to organize my life and my travels. I used React and TypeScript to build it. The code is on GitHub, and the website is published with GitHub Pages. I used artificial intelligence as an assistant to write code and research information, but I checked the sources and made the decisions. Thank you for listening! Do you have any questions?',
+    id: 'end', layout: 'end', kicker: 'Prepositions of place', title: 'Thank you!',
+    subtitle: 'Do you have any questions?',
+    notes: 'To finish, these are the prepositions of place I used today: in, on, at, between, among, next to, near, behind, in front of, inside, outside, on top of, at the bottom of, above, below, under, over, across, along, through, around and opposite. Zhangjiajie is a great place to practise them, because there is always something above you, below you or between the mountains! Thank you for listening. Do you have any questions?',
+    tip: 'Pode ler a lista apontando para cada preposição na tela. Depois diga "Thank you" com calma e espere as perguntas.',
   },
 ];
 
+/**
+ * Prepositions of place, longest first so multi-word ones win when
+ * highlighting. `pt` and `example` feed the study page.
+ */
+export const PREPOSITIONS: { en: string; pt: string; example: string }[] = [
+  { en: 'at the bottom of', pt: 'no fundo de, na base de', example: 'There are streams at the bottom of the valleys.' },
+  { en: 'in front of', pt: 'na frente de', example: 'There is a stairway in front of the cave.' },
+  { en: 'on top of', pt: 'em cima de, no topo de', example: 'There are trees on top of the pillars.' },
+  { en: 'next to', pt: 'ao lado de', example: 'Furong is a village next to a waterfall.' },
+  { en: 'between', pt: 'entre (dois)', example: 'Zhangjiajie is between Chongqing and Changsha.' },
+  { en: 'among', pt: 'entre, no meio de (vários)', example: 'There is mist among the mountains.' },
+  { en: 'behind', pt: 'atrás de', example: 'Behind the first pillars, there are more pillars.' },
+  { en: 'opposite', pt: 'do lado oposto, em frente (do outro lado)', example: 'The bridge goes to the opposite cliff.' },
+  { en: 'inside', pt: 'dentro de', example: 'The lower part is inside the mountain.' },
+  { en: 'outside', pt: 'fora de', example: 'The upper part is outside.' },
+  { en: 'above', pt: 'acima de', example: 'The pillars look like they are floating above the clouds.' },
+  { en: 'below', pt: 'abaixo de', example: 'You can see the pillars below you.' },
+  { en: 'under', pt: 'embaixo de, sob', example: 'Under your feet, there is only air.' },
+  { en: 'over', pt: 'por cima de, sobre', example: 'The cable car goes over houses and forests.' },
+  { en: 'across', pt: 'através de, de um lado ao outro', example: 'The bridge goes across the canyon.' },
+  { en: 'along', pt: 'ao longo de', example: 'There are glass skywalks along the cliff.' },
+  { en: 'through', pt: 'através de, por dentro de', example: 'You can see the pillars through the glass.' },
+  { en: 'around', pt: 'ao redor de, em volta de', example: 'You can watch the clouds around the mountains.' },
+  { en: 'near', pt: 'perto de', example: 'Tianmen Mountain is near the city centre.' },
+  { en: 'in', pt: 'em, dentro de', example: 'Zhangjiajie is in Hunan Province.' },
+  { en: 'on', pt: 'em, sobre (superfície)', example: 'The elevator is on the side of a cliff.' },
+  { en: 'at', pt: 'em (ponto específico)', example: 'You arrive at the top, at Yuanjiajie.' },
+];
+
+/** Uses of in/on/at that are about time or manner, not place. */
+const NOT_PLACE: Record<string, string> = {
+  in: '(?!\\s+(?:about|\\d|one|two|the morning|the movie|the world|the middle of the night))',
+  on: '(?!\\s+(?:many days|my trip|glass\\b))',
+  at: '(?!\\s+(?:least|a time|the same time))',
+};
+const PREP_RE = new RegExp(`\\b(${PREPOSITIONS.map((p) => p.en.replace(/ /g, '\\s+') + (NOT_PLACE[p.en] ?? '')).join('|')})\\b`, 'gi');
+
+/** Splits a text into plain parts and preposition parts (odd indexes). */
+export function splitPrepositions(text: string): string[] {
+  return text.split(PREP_RE);
+}
+
+/** Prepositions found in a text, in canonical order (multi-word ones first). */
+export function prepositionsIn(text: string): string[] {
+  const found = new Set((text.match(PREP_RE) ?? []).map((m) => m.toLowerCase().replace(/\s+/g, ' ')));
+  return PREPOSITIONS.map((p) => p.en).filter((p) => found.has(p));
+}
+
+/**
+ * Private note for the speaker: NOT part of the homework. Shown only in the
+ * study kit ("Só pra mim" tab), never on slides or in the printed version.
+ */
+export const BEHIND_THE_SCENES = {
+  title: 'Se a professora perguntar como eu fiz',
+  pt: 'Não faz parte da apresentação. Só use se alguém perguntar.',
+  en: 'I built this presentation as a website. It is part of a personal app called Life Atlas, which I use to plan my life and my travels. I used React and TypeScript, the code is on GitHub, and the site is published with GitHub Pages. I used AI as an assistant to write code and to research, but I checked the sources and made the decisions.',
+};
+
 export const USEFUL_PHRASES = [
-  'I would like to visit…',
-  'I am planning to…',
+  'Today I am going to talk about…',
+  'It is in… / It is between… and…',
   'There is… / There are…',
-  'This place is famous for…',
-  'I would love to see…',
-  'My dream is to…',
-  'First, I want to…',
-  'After that, I would like to…',
-  'Finally, I plan to…',
+  'On top of… / At the bottom of…',
+  'You can see… / You can go up…',
+  'How can you get there?',
+  'What can you do there?',
+  'For me, the best activity is…',
 ];

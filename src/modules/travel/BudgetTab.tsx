@@ -26,7 +26,7 @@ export function BudgetTab({ trip, update }: { trip: Trip; update: (fn: (t: Trip)
       <div className="la-grid">
         <Card className="la-col-4"><p className="la-stat__label">Planned</p><p className="la-stat__value">{formatBRL(totals.planned)}</p></Card>
         <Card className="la-col-4"><p className="la-stat__label">Spent (recorded)</p><p className="la-stat__value">{formatBRL(totals.actual)}</p><p className="la-xs la-muted">{totals.withActual} of {totals.count} lines filled</p></Card>
-        <Card className="la-col-4"><p className="la-stat__label">Difference</p><p className={`la-stat__value ${totals.withActual && totals.difference > 0 ? 'la-text-danger' : ''}`}>{totals.withActual ? formatBRL(totals.difference) : '—'}</p><p className="la-xs la-muted">spent − planned (only lines with “spent”)</p></Card>
+        <Card className="la-col-4"><p className="la-stat__label">Difference</p><p className={`la-stat__value ${totals.withActual && totals.difference > 0 ? 'la-text-danger' : ''}`}>{totals.withActual ? formatBRL(totals.difference) : '-'}</p><p className="la-xs la-muted">spent − planned (only lines with “spent”)</p></Card>
       </div>
 
       {trip.countries.length > 0 && (
@@ -65,9 +65,9 @@ export function BudgetTab({ trip, update }: { trip: Trip; update: (fn: (t: Trip)
                       <td>{country?.flag} {country?.name ?? b.countryCode}</td>
                       <td>{CAT_LABEL[b.category]}{b.note && <span className="la-xs la-muted"><br />{b.note}</span>}</td>
                       <td className="la-num">{formatBRL(b.planned)}</td>
-                      <td className="la-num la-muted">{country ? formatMoney(convert(b.planned, 'BRL', country.currency), country.currency) : '—'}</td>
+                      <td className="la-num la-muted">{country ? formatMoney(convert(b.planned, 'BRL', country.currency), country.currency) : '-'}</td>
                       <td className="la-num">
-                        <input className="la-input la-input--inline" aria-label={`Spent on ${CAT_LABEL[b.category]} in ${country?.name}`} inputMode="decimal" defaultValue={b.actual ?? ''} placeholder="—"
+                        <input className="la-input la-input--inline" aria-label={`Spent on ${CAT_LABEL[b.category]} in ${country?.name}`} inputMode="decimal" defaultValue={b.actual ?? ''} placeholder="-"
                           onBlur={(e) => { const v = e.target.value.trim() ? parseAmount(e.target.value) : null; setLine(b.id, { actual: v ?? undefined }); }} />
                       </td>
                       <td>
@@ -112,14 +112,14 @@ function EstimatesTable() {
                 <td className="la-num">{formatMoney(e.low, e.currency)}{e.high !== e.low ? ` – ${formatMoney(e.high, e.currency)}` : ''}</td>
                 <td className="la-num">{formatBRL(estimateTotal(e, 'mid'))}</td>
                 <td className="la-xs">
-                  {e.verified ? e.sourceIds.map((id) => { const s = sourceById(id); return s ? <a key={id} href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(' — ')[0]}</a> : null; }) : <Badge intent="warning">Unverified assumption</Badge>}
+                  {e.verified ? e.sourceIds.map((id) => { const s = sourceById(id); return s ? <a key={id} href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(': ')[0]}</a> : null; }) : <Badge intent="warning">Unverified assumption</Badge>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="la-xs la-muted" style={{ marginTop: 8 }}>Exchange-rate references: {RATE_SOURCES.map((s, i) => <span key={s.id}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(' — ')[0]}</a></span>)}</p>
+      <p className="la-xs la-muted" style={{ marginTop: 8 }}>Exchange-rate references: {RATE_SOURCES.map((s, i) => <span key={s.id}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(': ')[0]}</a></span>)}</p>
     </Card>
   );
 }

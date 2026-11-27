@@ -49,7 +49,7 @@ export function AppShell({ path, children }: { path: string; children: ReactNode
         </nav>
         <a className="la-sidebar__cta" href={href('/present')}>
           <LuPresentation aria-hidden />
-          <span><strong>Presentation Mode</strong><small>English homework · 15 slides</small></span>
+          <span><strong>Presentation Mode</strong><small>English homework · Zhangjiajie</small></span>
         </a>
       </aside>
       {open && <div className="la-sidebar-backdrop" onClick={() => setOpen(false)} aria-hidden />}
@@ -58,10 +58,7 @@ export function AppShell({ path, children }: { path: string; children: ReactNode
         <header className="la-topbar">
           <Button className="la-menu-btn" minimal iconOnly icon={open ? <LuX /> : <LuMenu />} onClick={() => setOpen((o) => !o)} aria-expanded={open}>Menu</Button>
           <div className="la-row">
-            {data.workspace === 'demo'
-              ? <Badge intent="warning" title="Public demo with fictional data">Demo data</Badge>
-              : <Badge intent="success" title="Saved only in this browser">Personal workspace</Badge>}
-            {!persistent && <Badge intent="danger" title="Browser storage is disabled — changes are lost on reload">Not saving</Badge>}
+            {!persistent && <Badge intent="danger" title="Browser storage is disabled, changes are lost on reload">Not saving</Badge>}
           </div>
           <div className="la-row">
             <Button minimal iconOnly icon={dark ? <LuSun /> : <LuMoon />} onClick={() => setPreferences((p) => ({ ...p, theme: dark ? 'light' : 'dark' }))}>

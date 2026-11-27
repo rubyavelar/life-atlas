@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { LuArrowDown, LuArrowUp, LuBus, LuCar, LuPencil, LuPlane, LuPlus, LuShip, LuTrainFront, LuTrash2, LuTriangleAlert, LuRoute } from 'react-icons/lu';
+import { LuArrowDown, LuArrowUp, LuBackpack, LuBus, LuCar, LuPencil, LuPlane, LuPlus, LuRefreshCw, LuRoute, LuShip, LuTrainFront, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 import type { Activity, ActivityType, ItineraryDay, TransportMode, Trip } from '../../types';
 import { uid } from '../../lib/id';
 import { cityById, dateOfDay, reorderActivities } from '../../lib/trip';
@@ -25,7 +25,7 @@ export function TransferRow({ day }: { day: ItineraryDay }) {
         {unverified && <Badge intent="warning"><LuTriangleAlert aria-hidden />Unverified</Badge>}
         {day.transfer.note && <p className="la-xs la-muted">{day.transfer.note}</p>}
         {day.transfer.sourceIds.length > 0 && (
-          <p className="la-source-note">Source: {day.transfer.sourceIds.map((id, i) => { const s = sourceById(id); return s ? <span key={id}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(' — ')[0]}</a></span> : null; })}</p>
+          <p className="la-source-note">Source: {day.transfer.sourceIds.map((id, i) => { const s = sourceById(id); return s ? <span key={id}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.split(': ')[0]}</a></span> : null; })}</p>
         )}
       </div>
     </div>
@@ -45,7 +45,7 @@ export function ItineraryTab({ trip, update }: { trip: Trip; update: (fn: (t: Tr
     update((t) => ({ ...t, days: t.days.map((d) => (d.day === dayNum ? fn(d) : d)) }));
 
   if (trip.days.length === 0) {
-    return <Card><EmptyState icon={<LuRoute />} title="No itinerary yet" description="Add countries and cities in the Destinations tab — itinerary days are created automatically." /></Card>;
+    return <Card><EmptyState icon={<LuRoute />} title="No itinerary yet" description="Add countries and cities in the Destinations tab, itinerary days are created automatically." /></Card>;
   }
 
   return (
@@ -82,6 +82,12 @@ export function ItineraryTab({ trip, update }: { trip: Trip; update: (fn: (t: Tr
                       <span className={act.done ? 'la-done' : ''}>{act.title}</span>
                       <span className={`la-type la-type--${act.type}`}>{TYPE_LABEL[act.type]}</span>
                       {act.notes && <p className="la-xs la-muted">{act.notes}</p>}
+                      {(act.needs || act.backup) && (
+                        <dl className="la-act-guide">
+                          {act.needs && <div className="la-act-guide__row"><dt><LuBackpack aria-hidden /> What I need</dt><dd>{act.needs}</dd></div>}
+                          {act.backup && <div className="la-act-guide__row la-act-guide__row--b"><dt><LuRefreshCw aria-hidden /> Plan B</dt><dd>{act.backup}</dd></div>}
+                        </dl>
+                      )}
                     </div>
                     <div className="la-activity__actions la-no-print">
                       <Button small minimal iconOnly icon={<LuArrowUp />} disabled={i === 0} onClick={() => updateDay(day.day, (d) => reorderActivities(d, i, i - 1))}>Move up</Button>
@@ -116,7 +122,7 @@ function ActivityModal({ activity, onClose, onSave }: { activity: Activity | nul
   const [error, setError] = useState<string | null>(null);
   const save = () => {
     if (!form.title.trim()) { setError('Describe the activity.'); return; }
-    onSave({ ...form, title: form.title.trim(), notes: form.notes?.trim() || undefined });
+    onSave({ ...form, title: form.title.trim(), notes: form.notes?.trim() || undefined, needs: form.needs?.trim() || undefined, backup: form.backup?.trim() || undefined });
   };
   return (
     <Modal open title={activity ? 'Edit activity' : 'Add activity'} onClose={onClose} footer={<><Button minimal onClick={onClose}>Cancel</Button><Button intent="primary" onClick={save}>Save</Button></>}>
@@ -125,6 +131,8 @@ function ActivityModal({ activity, onClose, onSave }: { activity: Activity | nul
         <TextField label="Approximate time" type="time" value={form.time ?? ''} onChange={(e) => setForm({ ...form, time: e.target.value })} />
         <SelectField label="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as ActivityType })} options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))} />
         <TextAreaField className="la-span-2" label="Notes" value={form.notes ?? ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        <TextAreaField className="la-span-2" label="What I need (tickets, clothes, transport)" value={form.needs ?? ''} onChange={(e) => setForm({ ...form, needs: e.target.value })} />
+        <TextAreaField className="la-span-2" label="Plan B (if it is closed, raining or sold out)" value={form.backup ?? ''} onChange={(e) => setForm({ ...form, backup: e.target.value })} />
         <button type="submit" hidden />
       </form>
     </Modal>

@@ -90,15 +90,15 @@ export function reorderActivities(day: ItineraryDay, from: number, to: number): 
 /** Plain Markdown export of the itinerary (used for download + sharing). */
 export function itineraryToMarkdown(trip: Trip): string {
   const lines: string[] = [];
-  lines.push(`# ${trip.name}${trip.subtitle ? ` — ${trip.subtitle}` : ''}`, '');
-  if (trip.isDemo) lines.push('> Demo plan: no bookings, no confirmed prices. Times are approximate.', '');
+  lines.push(`# ${trip.name}${trip.subtitle ? `, ${trip.subtitle}` : ''}`, '');
+  if (trip.isDemo) lines.push('> Plan in progress: no bookings yet, prices are researched estimates and times are approximate.', '');
   for (const country of trip.countries) {
     lines.push(`## ${country.flag} ${country.name} (${country.days} days)`, '');
     for (const day of trip.days.filter((d) => country.cities.some((c) => c.id === d.cityId))) {
       const city = cityById(trip, day.cityId);
       const date = dateOfDay(trip, day.day);
-      lines.push(`### Day ${day.day}${date ? ` · ${formatDate(date)}` : ''} — ${city?.name ?? ''}: ${day.title}`);
-      if (day.transfer) lines.push(`- 🚆 **${day.transfer.mode}** ${day.transfer.from} → ${day.transfer.to} (${day.transfer.duration})${day.transfer.note ? ` — ${day.transfer.note}` : ''}`);
+      lines.push(`### Day ${day.day}${date ? ` · ${formatDate(date)}` : ''}, ${city?.name ?? ''}: ${day.title}`);
+      if (day.transfer) lines.push(`- 🚆 **${day.transfer.mode}** ${day.transfer.from} → ${day.transfer.to} (${day.transfer.duration})${day.transfer.note ? `, ${day.transfer.note}` : ''}`);
       for (const act of day.activities) lines.push(`- ${act.time ? `${act.time} · ` : ''}${act.title}${act.notes ? ` _(${act.notes})_` : ''}`);
       lines.push('');
     }

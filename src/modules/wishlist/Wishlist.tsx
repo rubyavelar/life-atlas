@@ -133,7 +133,7 @@ function WishModal({ item, onClose, onSave }: { item: WishItem | null; onClose: 
         <div className="la-span-2">
           <p className="la-label"><LuTrendingUp aria-hidden /> Price history (manual)</p>
           <ul className="la-small">{[...history].sort((a, b) => a.date.localeCompare(b.date)).map((p, i) => (
-            <li key={`${p.date}-${i}`} className="la-row">{formatDate(p.date)} — {formatBRL(p.price)} <Button small minimal onClick={() => setHistory((h) => h.filter((x) => x !== p))}>Remove</Button></li>
+            <li key={`${p.date}-${i}`} className="la-row">{formatDate(p.date)}, {formatBRL(p.price)} <Button small minimal onClick={() => setHistory((h) => h.filter((x) => x !== p))}>Remove</Button></li>
           ))}{!history.length && <li className="la-muted">No prices recorded.</li>}</ul>
           <div className="la-row" style={{ alignItems: 'flex-end' }}>
             <TextField label="Date" type="date" value={pp.date} onChange={(e) => setPp({ ...pp, date: e.target.value })} />

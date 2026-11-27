@@ -1,18 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { LuArrowLeft, LuCalendarDays, LuDownload, LuFileText, LuLayers, LuLink, LuListChecks, LuMap, LuMapPin, LuPencil, LuPresentation, LuPrinter, LuRoute, LuTicket, LuTrash2, LuWallet, LuLayoutGrid, LuBookOpen } from 'react-icons/lu';
+import { LuArrowLeft, LuBookOpen, LuCalendarDays, LuDownload, LuFileCheck, LuFileText, LuLayers, LuLayoutGrid, LuLink, LuListChecks, LuMap, LuMapPin, LuPencil, LuPresentation, LuPrinter, LuRoute, LuTicket, LuTrash2, LuWallet } from 'react-icons/lu';
 import type { Trip } from '../../types';
 import { useStore } from '../../store/AppStore';
 import { href, navigate, usePath } from '../../lib/router';
 import { allCities, budgetTotals, downloadText, itineraryToMarkdown, planningProgress, totalDays, validateTrip } from '../../lib/trip';
 import { formatBRL } from '../../lib/money';
-import { Badge, Button, Callout, Card, EmptyState, LinkButton, Modal, ProgressBar, Stat, Tabs, TextField } from '../../components/ui';
+import { Button, Callout, Card, EmptyState, LinkButton, Modal, ProgressBar, Stat, Tabs, TextField } from '../../components/ui';
 import { Photo } from '../../components/Photo';
+import { PaperworkTab } from './PaperworkTab';
 import { ItineraryTab } from './ItineraryTab';
 import { CalendarView, CardsView, MapView, TimelineView } from './TripViews';
 import { BudgetTab } from './BudgetTab';
 import { BookingsTab, ChecklistTab, DestinationsTab, NotesTab, SourcesTab } from './TripManage';
 
-export type TripTab = 'itinerary' | 'map' | 'calendar' | 'timeline' | 'cards' | 'budget' | 'checklist' | 'bookings' | 'notes' | 'destinations' | 'sources';
+export type TripTab = 'itinerary' | 'map' | 'calendar' | 'timeline' | 'cards' | 'budget' | 'paperwork' | 'checklist' | 'bookings' | 'notes' | 'destinations' | 'sources';
 
 const TABS: { id: TripTab; label: string; icon: ReactNode }[] = [
   { id: 'itinerary', label: 'Itinerary', icon: <LuRoute /> },
@@ -21,6 +22,7 @@ const TABS: { id: TripTab; label: string; icon: ReactNode }[] = [
   { id: 'timeline', label: 'Timeline', icon: <LuLayers /> },
   { id: 'cards', label: 'Cards', icon: <LuLayoutGrid /> },
   { id: 'budget', label: 'Budget', icon: <LuWallet /> },
+  { id: 'paperwork', label: 'Paperwork', icon: <LuFileCheck /> },
   { id: 'checklist', label: 'Checklist', icon: <LuListChecks /> },
   { id: 'bookings', label: 'Bookings', icon: <LuTicket /> },
   { id: 'notes', label: 'Notes & links', icon: <LuLink /> },
@@ -66,7 +68,7 @@ export function TripDetail({ id }: { id: string }) {
         <Photo photoId={trip.coverPhotoId} className="la-trip-hero__bg" width={1800} fallbackLabel={false} />
         <div className="la-trip-hero__scrim" />
         <div className="la-trip-hero__content">
-          <div className="la-row">{trip.isDemo && <Badge intent="warning">Demo — no real bookings</Badge>}<span className="la-trip-hero__flags">{trip.countries.map((c) => c.flag).join(' ')}</span></div>
+          <div className="la-row"><span className="la-trip-hero__flags">{trip.countries.map((c) => c.flag).join(' ')}</span></div>
           <h1>{trip.name}</h1>
           {trip.subtitle && <p className="la-trip-hero__subtitle">{trip.subtitle}</p>}
           <div className="la-row la-no-print">
@@ -104,6 +106,7 @@ export function TripDetail({ id }: { id: string }) {
       {tab === 'timeline' && <TimelineView trip={trip} />}
       {tab === 'cards' && <CardsView trip={trip} onOpenDay={() => setTab('itinerary')} />}
       {tab === 'budget' && <BudgetTab trip={trip} update={update} />}
+      {tab === 'paperwork' && <PaperworkTab trip={trip} />}
       {tab === 'checklist' && <ChecklistTab trip={trip} update={update} />}
       {tab === 'bookings' && <BookingsTab trip={trip} update={update} />}
       {tab === 'notes' && <NotesTab trip={trip} update={update} />}
@@ -118,7 +121,7 @@ export function TripDetail({ id }: { id: string }) {
       <EditTripModal trip={trip} open={editing} onClose={() => setEditing(false)} onSave={(patch) => { update((t) => ({ ...t, ...patch })); setEditing(false); notify('Trip updated.'); }} />
       <Modal open={confirmDelete} title="Delete this trip?" onClose={() => setConfirmDelete(false)}
         footer={<><Button minimal onClick={() => setConfirmDelete(false)}>Cancel</Button><Button intent="danger" onClick={() => { deleteTrip(trip.id); notify('Trip deleted.'); navigate('/travel'); }}>Delete permanently</Button></>}>
-        <p>“{trip.name}” and its itinerary, budget and checklist will be removed from this browser. This cannot be undone{trip.isDemo ? ' — but you can restore the demo from Settings' : ''}.</p>
+        <p>“{trip.name}” and its itinerary, budget and checklist will be removed from this browser. This cannot be undone{trip.isDemo ? ', but you can restore the original plan from Settings' : ''}.</p>
       </Modal>
     </div>
   );

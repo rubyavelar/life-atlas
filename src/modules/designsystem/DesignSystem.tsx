@@ -47,15 +47,15 @@ export function DesignSystem() {
         </div>
       </Card>
 
-      <Card title="Typography — Inter" className="la-ds__section"><span id="ds-typography" />
+      <Card title="Typography, Inter" className="la-ds__section"><span id="ds-typography" />
         <div className="la-stack">
           <p style={{ fontFamily: 'var(--la-font-display)', fontSize: 'var(--la-text-4xl)', fontWeight: 700, lineHeight: 1 }}>Display · Plan your life</p>
           <h1>H1 · 36px Inter Display Bold</h1>
           <h2>H2 · 22px SemiBold</h2>
           <h3>H3 · 18px SemiBold</h3>
-          <p>Body · 16px / 1.55 — Life Atlas keeps paragraphs short and scannable, with generous white space.</p>
-          <p className="la-small">Small · 14px — secondary information and table text.</p>
-          <p className="la-xs la-muted">Caption · 12px — hints, sources, credits.</p>
+          <p>Body · 16px / 1.55, Life Atlas keeps paragraphs short and scannable, with generous white space.</p>
+          <p className="la-small">Small · 14px, secondary information and table text.</p>
+          <p className="la-xs la-muted">Caption · 12px, hints, sources, credits.</p>
           <p className="la-num">Tabular numbers: R$ 1.234,56 · 45 days · 59,800 ₩</p>
         </div>
       </Card>
@@ -120,8 +120,8 @@ export function DesignSystem() {
           <Card title="Cards" className="la-ds__section"><span id="ds-cards" />
             <div className="la-stack">
               <Card title="Glass card" icon={<LuGlobe />}><p className="la-small">Default translucent surface.</p></Card>
-              <Card flat><p className="la-small">Flat card — nested content.</p></Card>
-              <Card interactive><p className="la-small">Interactive card — hover me.</p></Card>
+              <Card flat><p className="la-small">Flat card, nested content.</p></Card>
+              <Card interactive><p className="la-small">Interactive card, hover me.</p></Card>
             </div>
           </Card>
         </div>

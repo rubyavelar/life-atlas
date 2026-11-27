@@ -51,10 +51,10 @@ export function Settings() {
 
         <Card className="la-col-6" title="Privacy" icon={<LuShieldCheck />}>
           <ul className="la-small">
-            <li>Data is saved in this browser’s local storage{store.persistent ? '' : ' — currently unavailable, so changes are lost on reload'}.</li>
+            <li>Data is saved in this browser’s local storage{store.persistent ? '' : ', currently unavailable, so changes are lost on reload'}.</li>
             <li>No accounts, analytics or trackers.</li>
             <li>Photos load from Wikimedia Commons; the map has no external tiles.</li>
-            <li>Do not put passwords or bank data in notes — backups are plain JSON.</li>
+            <li>Do not put passwords or bank data in notes, backups are plain JSON.</li>
           </ul>
         </Card>
       </div>

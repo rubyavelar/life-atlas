@@ -110,7 +110,7 @@ export function CalendarView({ trip, update }: { trip: Trip; update: (fn: (t: Tr
                 const day = byDate.get(iso);
                 const city = day ? cityById(trip, day.cityId) : null;
                 return (
-                  <div key={iso} role="gridcell" className={`la-calendar__cell ${day ? 'has-trip' : ''}`} style={day ? { background: `${COUNTRY_COLORS[city?.countryCode ?? ''] ?? '#629BE5'}22` } : undefined} title={day ? `Day ${day.day} — ${city?.name}: ${day.title}` : undefined}>
+                  <div key={iso} role="gridcell" className={`la-calendar__cell ${day ? 'has-trip' : ''}`} style={day ? { background: `${COUNTRY_COLORS[city?.countryCode ?? ''] ?? '#629BE5'}22` } : undefined} title={day ? `Day ${day.day}, ${city?.name}: ${day.title}` : undefined}>
                     <span className="la-calendar__num">{i + 1}</span>
                     {day && <span className="la-calendar__label">{city?.name}</span>}
                   </div>
@@ -141,7 +141,7 @@ export function TimelineView({ trip }: { trip: Trip }) {
                   <li key={city.id} className="la-timeline__item" style={{ '--dot': COUNTRY_COLORS[country.code] ?? 'var(--la-primary)' } as CSSProperties}>
                     <div className="la-row-between">
                       <strong>{city.name}</strong>
-                      <span className="la-xs la-muted la-num">{range ? `Day ${range[0]}${range[1] !== range[0] ? `–${range[1]}` : ''}` : '—'}{range && trip.startDate ? ` · ${formatDate(dateOfDay(trip, range[0]) ?? undefined)}` : ''}</span>
+                      <span className="la-xs la-muted la-num">{range ? `Day ${range[0]}${range[1] !== range[0] ? `–${range[1]}` : ''}` : '-'}{range && trip.startDate ? ` · ${formatDate(dateOfDay(trip, range[0]) ?? undefined)}` : ''}</span>
                     </div>
                     {firstDay && <TransferRow day={firstDay} />}
                     <p className="la-small la-muted">{city.highlights.join(' · ')}</p>

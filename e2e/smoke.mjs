@@ -29,7 +29,9 @@ page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
 await check(page, '01-dashboard', '/', 'Shortcuts');
 await check(page, '02-travel-list', '/travel', 'My Dream Asian Adventure');
 await check(page, '03-trip-itinerary', '/travel/trip_asian_adventure', 'Final travel & departure');
-for (const tab of ['map', 'calendar', 'timeline', 'cards', 'budget', 'checklist', 'bookings', 'notes', 'destinations', 'sources']) {
+results.push(`${(await page.locator('body').innerText()).includes('Plan B') ? 'PASS' : 'FAIL'}  Itinerary shows Plan B`);
+results.push(`${/demo/i.test(await page.locator('body').innerText()) ? 'FAIL' : 'PASS'}  No "demo" wording on the trip page`);
+for (const tab of ['map', 'calendar', 'timeline', 'cards', 'budget', 'paperwork', 'checklist', 'bookings', 'notes', 'destinations', 'sources']) {
   await check(page, `04-trip-${tab}`, `/travel/trip_asian_adventure?tab=${tab}`, 'My Dream Asian Adventure');
 }
 await check(page, '05-wishlist', '/wishlist', 'Travel camera');
@@ -41,21 +43,23 @@ await check(page, '10-settings', '/settings', 'Backup');
 await check(page, '11-not-found', '/nowhere', 'Page not found');
 
 // Presentation
-await check(page, '20-present-cover', '/present', 'My Dream Asian Adventure');
-await page.keyboard.press('ArrowRight');
-await page.waitForTimeout(700);
-results.push(`${(await page.locator('body').innerText()).includes('Why I want to visit Asia') ? 'PASS' : 'FAIL'}  ArrowRight goes to slide 2`);
-await page.screenshot({ path: `${out}21-present-why.png` });
-await page.keyboard.press('ArrowRight');
-await page.waitForTimeout(900);
-await page.screenshot({ path: `${out}22-present-map.png` });
+await check(page, '20-present-intro', '/present', 'My Dream Asian Adventure');
+results.push(`${(await page.locator('body').innerText()).includes('ENGLISH PRESENTATION') ? 'FAIL' : 'PASS'}  No "English presentation" label`);
 await page.getByRole('button', { name: /Busan, 2 days/ }).click();
 await page.waitForTimeout(300);
-results.push(`${(await page.locator('.la-map-info').innerText()).includes('Busan') ? 'PASS' : 'FAIL'}  Map click shows city info (${(await page.locator('.la-map-info').innerText()).split('\n')[0]})`);
-await page.screenshot({ path: `${out}23-present-map-selected.png` });
+results.push(`${(await page.locator('.la-map-info').innerText()).includes('Busan') ? 'PASS' : 'FAIL'}  Map click shows city info`);
+await page.keyboard.press('ArrowRight');
+await page.waitForTimeout(900);
+results.push(`${(await page.locator('body').innerText()).includes('Avatar Mountains') ? 'PASS' : 'FAIL'}  ArrowRight goes to the Zhangjiajie cover`);
+results.push(`${await page.locator('.la-say').count() > 0 ? 'PASS' : 'FAIL'}  Audio pronunciation buttons on the slide`);
+await page.screenshot({ path: `${out}21-present-cover.png` });
+await page.keyboard.press('ArrowRight');
+await page.waitForTimeout(900);
+results.push(`${(await page.locator('body').innerText()).includes('Between Chongqing and Changsha') ? 'PASS' : 'FAIL'}  Locator slide`);
+await page.screenshot({ path: `${out}22-present-where.png` });
 await page.keyboard.press('n');
 await page.waitForTimeout(300);
-results.push(`${await page.locator('.la-present__notes').isVisible() ? 'PASS' : 'FAIL'}  N toggles speaker notes`);
+results.push(`${await page.locator('.la-present__notes mark.la-prep').count() > 3 ? 'PASS' : 'FAIL'}  Notes highlight prepositions`);
 await page.screenshot({ path: `${out}24-present-notes.png` });
 await page.keyboard.press('n');
 await page.keyboard.press('o');
@@ -65,14 +69,22 @@ await page.screenshot({ path: `${out}25-present-overview.png` });
 await page.keyboard.press('Escape');
 await page.keyboard.press('End');
 await page.waitForTimeout(700);
-results.push(`${(await page.locator('body').innerText()).includes('How I built this project') ? 'PASS' : 'FAIL'}  End jumps to last slide`);
+results.push(`${(await page.locator('body').innerText()).includes('Do you have any questions?') ? 'PASS' : 'FAIL'}  End jumps to last slide`);
+results.push(`${(await page.locator('body').innerText()).includes('How I built') ? 'FAIL' : 'PASS'}  No making-of slide`);
 await page.screenshot({ path: `${out}26-present-last.png` });
 await page.reload();
 await page.waitForTimeout(800);
-results.push(`${(await page.locator('body').innerText()).includes('How I built this project') ? 'PASS' : 'FAIL'}  Refresh keeps the current slide`);
-for (const n of [4, 12, 14]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(800); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
+results.push(`${(await page.locator('body').innerText()).includes('Do you have any questions?') ? 'PASS' : 'FAIL'}  Refresh keeps the current slide`);
+for (const n of [4, 5, 6, 7, 8, 9, 10]) { await page.goto(`${base}#/present?s=${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `${out}27-present-s${n}.png` }); }
 
 await check(page, '30-study', '/present/script', 'Speaker script');
+await page.getByRole('tab', { name: 'Só pra mim' }).click();
+await page.waitForTimeout(300);
+results.push(`${(await page.locator('body').innerText()).includes('Não faz parte do trabalho') ? 'PASS' : 'FAIL'}  Private making-of note in the study kit`);
+await page.screenshot({ path: `${out}30b-study-private.png` });
+await page.getByRole('tab', { name: 'Prepositions' }).click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}30c-study-preps.png` });
 await check(page, '31-print', '/present/print', 'Include speaker notes');
 
 // Persistence: toggle a checklist item, reload, verify still checked
@@ -98,7 +110,7 @@ results.push(`${(await page.locator('body').innerText()).includes('E2E goal') ? 
 // Mobile
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 mobile.on('pageerror', (e) => errors.push(`[mobile pageerror] ${e.message}`));
-for (const [name, hash] of [['40-m-dashboard', '/'], ['41-m-trip', '/travel/trip_asian_adventure'], ['42-m-present', '/present'], ['43-m-present-map', '/present?s=3'], ['44-m-goals', '/goals']]) {
+for (const [name, hash] of [['40-m-dashboard', '/'], ['41-m-trip', '/travel/trip_asian_adventure'], ['42-m-present', '/present'], ['43-m-present-where', '/present?s=3'], ['43b-m-present-bailong', '/present?s=5'], ['44-m-goals', '/goals']]) {
   await mobile.goto(`${base}#${hash}`); await mobile.waitForTimeout(900); await mobile.screenshot({ path: `${out}${name}.png` });
 }
 

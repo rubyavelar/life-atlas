@@ -71,8 +71,8 @@ test('reorderActivities moves items and ignores invalid indexes', () => {
 
 test('markdown export contains every day', () => {
   const md = itineraryToMarkdown(createDemoTrip());
-  for (let d = 1; d <= 45; d++) assert.ok(md.includes(`### Day ${d} `), `Day ${d} missing`);
-  assert.match(md, /Demo plan/);
+  for (let d = 1; d <= 45; d++) assert.match(md, new RegExp(`### Day ${d}[^0-9]`), `Day ${d} missing`);
+  assert.doesNotMatch(md, /demo/i);
 });
 
 test('cities have valid coordinates', () => {

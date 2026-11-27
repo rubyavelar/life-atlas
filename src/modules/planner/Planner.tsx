@@ -21,7 +21,7 @@ export function Planner() {
   const [tab, setTab] = useState<PlannerTab>('tasks');
   return (
     <div className="la-stack-lg">
-      <PageHeader eyebrow="Life Planner" title="Life Planner" description="Tasks, habits, studies, projects, goals by horizon and weekly/monthly reviews — practical and simple." />
+      <PageHeader eyebrow="Life Planner" title="Life Planner" description="Tasks, habits, studies, projects, goals by horizon and weekly/monthly reviews, practical and simple." />
       <Tabs<PlannerTab> label="Planner sections" value={tab} onChange={setTab} tabs={[
         { id: 'tasks', label: 'Tasks & projects', icon: <LuListTodo /> },
         { id: 'habits', label: 'Habits', icon: <LuFlame /> },
@@ -87,7 +87,7 @@ function TasksPanel() {
           <TextField className="la-span-2" label="New task" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <TextField label="Due date" type="date" value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} />
           <SelectField label="Horizon" value={form.horizon} onChange={(e) => setForm({ ...form, horizon: e.target.value as Horizon })} options={Object.entries(HORIZON_LABEL).map(([value, label]) => ({ value, label }))} />
-          <SelectField label="Project" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} options={[{ value: '', label: '—' }, ...data.planner.projects.map((p) => ({ value: p.id, label: p.name }))]} />
+          <SelectField label="Project" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} options={[{ value: '', label: '-' }, ...data.planner.projects.map((p) => ({ value: p.id, label: p.name }))]} />
           <label className="la-checkbox" style={{ alignSelf: 'end' }}><input type="checkbox" checked={form.isStudy} onChange={(e) => setForm({ ...form, isStudy: e.target.checked })} /> Study task</label>
           <div><Button type="submit" intent="primary" icon={<LuPlus />} disabled={!form.title.trim()}>Add task</Button></div>
         </form>
@@ -124,7 +124,7 @@ function HabitsPanel() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const toggle = (habit: Habit, date: string) => setPlanner((p) => ({ ...p, habits: p.habits.map((h) => (h.id === habit.id ? { ...h, log: h.log.includes(date) ? h.log.filter((d) => d !== date) : [...h.log, date] } : h)) }));
   return (
-    <Card title="Habits — last 7 days">
+    <Card title="Habits, last 7 days">
       {data.planner.habits.length === 0 ? <EmptyState icon={<LuFlame />} title="No habits yet" /> : (
         <div className="la-table-wrap">
           <table className="la-table la-habits">

@@ -1,6 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { LuArrowLeft, LuBookOpen, LuCamera, LuLanguages, LuMessageSquareText, LuPresentation, LuPrinter } from 'react-icons/lu';
-import { SLIDES, USEFUL_PHRASES } from '../../data/presentation';
+import { useMemo, useState } from 'react';
+import { LuArrowLeft, LuBookOpen, LuCamera, LuEyeOff, LuLanguages, LuMapPin, LuMessageSquareText, LuPresentation, LuPrinter, LuVolume2 } from 'react-icons/lu';
+import { BEHIND_THE_SCENES, PREPOSITIONS, PRONUNCIATIONS, SLIDES, USEFUL_PHRASES, prepositionsIn } from '../../data/presentation';
+import { SayButton, highlightPrepositions } from './Speak';
 import { GLOSSARY } from '../../data/glossary';
 import { PHOTOS, photoPage, photoUrl } from '../../data/photos';
 import { href } from '../../lib/router';
@@ -9,18 +10,10 @@ import { RouteMap } from '../../components/RouteMap';
 import { createDemoTrip } from '../../data/asianAdventure';
 import { allCities } from '../../lib/trip';
 
-const PHRASE_KEYS = USEFUL_PHRASES.flatMap((p) => p.replace(/…/g, '').split('/').map((s) => s.trim())).filter(Boolean);
-
-/** Highlights the useful phrases inside a speaker-notes script. */
-export function highlightPhrases(text: string): ReactNode[] {
-  const escaped = PHRASE_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length);
-  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
-  return text.split(re).map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : part));
-}
 
 function wordCount(text: string) { return text.split(/\s+/).filter(Boolean).length; }
 
-type StudyTab = 'script' | 'phrases' | 'glossary' | 'credits';
+type StudyTab = 'script' | 'prepositions' | 'pronunciation' | 'phrases' | 'glossary' | 'credits' | 'private';
 
 export function StudyPage() {
   const [tab, setTab] = useState<StudyTab>('script');
@@ -43,15 +36,18 @@ export function StudyPage() {
         </div>
       </header>
       <main className="la-study__main" id="main">
-        <p className="la-eyebrow">English homework · A2–B1</p>
-        <h1>Study kit: My Dream Asian Adventure</h1>
-        <p className="la-muted">{SLIDES.length} slides · {totalWords} words of script · about {minutes} minutes when spoken calmly.</p>
+        <p className="la-eyebrow">English homework · A2–B1 · Prepositions of place</p>
+        <h1>Study kit: Zhangjiajie, the Avatar Mountains</h1>
+        <p className="la-muted">{SLIDES.length} slides · {totalWords} words of script · about {minutes} minutes when spoken calmly. Prepositions are <mark className="la-prep">highlighted</mark> in the script.</p>
         <div style={{ margin: '24px 0' }}>
           <Tabs<StudyTab> label="Study sections" value={tab} onChange={setTab} tabs={[
             { id: 'script', label: 'Speaker script', icon: <LuBookOpen /> },
+            { id: 'prepositions', label: 'Prepositions', icon: <LuMapPin /> },
+            { id: 'pronunciation', label: 'Pronunciation', icon: <LuVolume2 /> },
             { id: 'phrases', label: 'Useful phrases', icon: <LuMessageSquareText /> },
             { id: 'glossary', label: 'Glossary', icon: <LuLanguages /> },
             { id: 'credits', label: 'Photo credits', icon: <LuCamera /> },
+            { id: 'private', label: 'Só pra mim', icon: <LuEyeOff /> },
           ]} />
         </div>
 
@@ -61,14 +57,58 @@ export function StudyPage() {
               <li key={s.id}>
                 <Card>
                   <div className="la-row-between">
-                    <h2>{i + 1}. {s.flag} {s.title}</h2>
-                    <div className="la-row"><Badge neutral>{wordCount(s.notes)} words</Badge><a className="la-small" href={href(`/present?s=${i + 1}`)}>Open slide</a></div>
+                    <h2>{i + 1}. {s.title}</h2>
+                    <div className="la-row"><Badge neutral>{wordCount(s.notes)} words</Badge><Badge intent="primary">{prepositionsIn(s.notes).length} prepositions</Badge><a className="la-small" href={href(`/present?s=${i + 1}`)}>Open slide</a></div>
                   </div>
-                  <p className="la-script__text">{highlightPhrases(s.notes)}</p>
+                  <p className="la-script__text">{highlightPrepositions(s.notes)}</p>
+                  {s.tip && <p className="la-script__tip"><strong>Dica de fala:</strong> {s.tip}</p>}
+                  {s.say?.length ? <div className="la-say-row la-say-row--light">{s.say.map((t) => <SayButton key={t} term={t} />)}</div> : null}
                 </Card>
               </li>
             ))}
           </ol>
+        )}
+
+        {tab === 'prepositions' && (
+          <Card>
+            <p className="la-muted">The prepositions of place used in this presentation, with the slide example. Practise saying each example out loud.</p>
+            <div className="la-table-wrap" style={{ marginTop: 16 }}>
+              <table className="la-table">
+                <thead><tr><th>Preposition</th><th>Português</th><th>Example from my presentation</th><th>Slides</th></tr></thead>
+                <tbody>
+                  {PREPOSITIONS.map((p) => {
+                    const used = SLIDES.map((s, i) => (prepositionsIn(s.notes).includes(p.en) ? i + 1 : 0)).filter(Boolean);
+                    return <tr key={p.en}><td><mark className="la-prep">{p.en}</mark></td><td>{p.pt}</td><td><em>{p.example}</em></td><td className="la-num">{used.join(', ') || '-'}</td></tr>;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
+        {tab === 'pronunciation' && (
+          <Card>
+            <p className="la-muted">Click to listen. The audio uses your browser's voices: if your device has a Chinese voice, it reads the Chinese name; otherwise it reads the pinyin with an English voice. The hint shows how to say it.</p>
+            <div className="la-table-wrap" style={{ marginTop: 16 }}>
+              <table className="la-table">
+                <thead><tr><th>Listen</th><th>Written</th><th>Pinyin</th><th>Como falar</th></tr></thead>
+                <tbody>
+                  {Object.values(PRONUNCIATIONS).map((p) => (
+                    <tr key={p.term}><td><SayButton term={p.term} compact /></td><td>{p.lang.startsWith('zh') ? <span lang="zh-CN">{p.native}</span> : '-'}</td><td>{p.pinyin ?? '-'}</td><td>{p.hint}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
+        {tab === 'private' && (
+          <Card>
+            <Badge intent="warning">Não faz parte do trabalho</Badge>
+            <h2 style={{ marginTop: 12 }}>{BEHIND_THE_SCENES.title}</h2>
+            <p className="la-muted">{BEHIND_THE_SCENES.pt}</p>
+            <p className="la-script__text">{BEHIND_THE_SCENES.en}</p>
+          </Card>
         )}
 
         {tab === 'phrases' && (
@@ -82,6 +122,7 @@ export function StudyPage() {
               <li>Look at the audience, not at the screen.</li>
               <li>Speak slowly. Pause after each slide title.</li>
               <li>Practise with a timer: about 30–60 seconds per slide.</li>
+              <li>Point at the photo when you use a preposition: “on top of the pillars”, “at the bottom of the valley”.</li>
               <li>If you forget a word, use a simple one: “very big” instead of “huge”.</li>
             </ul>
           </Card>
@@ -151,15 +192,15 @@ export function PrintPage() {
                 <img className="la-print__img" src={photoUrl(photo, 1400)} alt={photo.attraction} referrerPolicy="no-referrer" />
               ) : null}
               <div className="la-print__text">
-                <p className="la-eyebrow">{i + 1} · {s.kicker}</p>
-                <h2>{s.flag} {s.title}</h2>
-                {s.layout === 'cover' && <p>45 days · 4 countries · 16 stops</p>}
-                {s.bullets && <ul>{s.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
-                {s.phrase && <p className="la-print__phrase">Useful phrase: <strong>{s.phrase}</strong></p>}
-                {photo && <p className="la-xs la-muted">Photo: {photo.attraction} — {photo.author}, Wikimedia Commons</p>}
+                <p className="la-eyebrow">{i + 1}{s.kicker ? ` · ${s.kicker}` : ''}</p>
+                <h2>{s.title}</h2>
+                {s.subtitle && <p>{s.subtitle}</p>}
+                {s.bullets && <ul>{s.bullets.map((b) => <li key={b}>{highlightPrepositions(b)}</li>)}</ul>}
+                {s.layout === 'end' && <p className="la-print__phrase">{prepositionsIn(s.notes).join(' · ')}</p>}
+                {photo && <p className="la-xs la-muted">Photo: {photo.attraction}, {photo.author}, Wikimedia Commons</p>}
               </div>
             </div>
-            {withNotes && <div className="la-print__notes"><strong>Speaker notes</strong><p>{s.notes}</p></div>}
+            {withNotes && <div className="la-print__notes"><strong>Speaker notes</strong><p>{highlightPrepositions(s.notes)}</p></div>}
           </article>
         );
       })}

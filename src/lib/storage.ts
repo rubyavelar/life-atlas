@@ -1,3 +1,5 @@
+import { createDemoTrip, DEMO_TRIP_ID } from '../data/asianAdventure';
+import { guideFor } from '../data/activityGuide';
 import type { AppData } from '../types';
 
 /**
@@ -12,7 +14,7 @@ export interface Repository {
 }
 
 export const STORAGE_KEY = 'life-atlas:data';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class StorageError extends Error {}
 
@@ -45,8 +47,39 @@ export function isAppData(value: unknown): value is AppData {
 
 /** Bring older stored data up to the current schema. */
 export function migrate(data: AppData): AppData {
-  // v1 is the first schema. Future migrations go here, step by step.
-  return { ...data, schemaVersion: SCHEMA_VERSION };
+  let d = data;
+  if (d.schemaVersion < 2) d = migrateV1toV2(d);
+  return { ...d, schemaVersion: SCHEMA_VERSION };
+}
+
+/**
+ * v2: removes the example English course from the wishlist and enriches the
+ * seeded 45-day trip with "What I need" / "Plan B" and the new paperwork
+ * checklist items. Never overwrites what the user wrote.
+ */
+function migrateV1toV2(data: AppData): AppData {
+  const seed = createDemoTrip();
+  const seedChecklist = new Map(seed.checklist.map((c) => [c.id, c]));
+  return {
+    ...data,
+    wishlist: data.wishlist.filter((w) => w.id !== 'wish_course'),
+    trips: data.trips.map((trip) => {
+      if (trip.id !== DEMO_TRIP_ID) return trip;
+      const have = new Set(trip.checklist.map((c) => c.id));
+      return {
+        ...trip,
+        notes: trip.notes.startsWith('Demo plan') ? seed.notes : trip.notes,
+        days: trip.days.map((day) => ({
+          ...day,
+          activities: day.activities.map((act) => {
+            const g = guideFor(act.title);
+            return g ? { ...act, needs: act.needs ?? g.needs, backup: act.backup ?? g.backup } : act;
+          }),
+        })),
+        checklist: [...trip.checklist, ...[...seedChecklist.values()].filter((c) => !have.has(c.id))],
+      };
+    }),
+  };
 }
 
 export function createLocalRepository(key = STORAGE_KEY): Repository & { persistent: boolean } {
@@ -62,7 +95,7 @@ export function createLocalRepository(key = STORAGE_KEY): Repository & { persist
       return migrate(parsed);
     },
     save(data) {
-      try { store.setItem(key, JSON.stringify(data)); } catch { throw new StorageError('Could not save — storage may be full or disabled.'); }
+      try { store.setItem(key, JSON.stringify(data)); } catch { throw new StorageError('Could not save, storage may be full or disabled.'); }
     },
     clear() { store.removeItem(key); },
   };

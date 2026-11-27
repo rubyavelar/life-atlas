@@ -23,3 +23,14 @@ Cada foto mostra a atração indicada (nenhuma imagem de outro lugar foi usada c
 
 ## Pendência (5 minutos)
 As páginas dos arquivos não puderam ser abertas no ambiente de desenvolvimento, então a licença exata (ex.: CC BY-SA 4.0, CC BY 2.0) de 13 fotos precisa ser lida em cada link acima e preenchida em `src/data/photos.ts` (`license` + `licenseVerified: true`). Se alguma licença exigir algo incompatível com o projeto, troque o arquivo por outro da mesma atração.
+
+## Fotos adicionadas para a apresentação de Zhangjiajie
+| Foto | Arquivo no Commons | Autor |
+|---|---|---|
+| Tianzi Mountain pillars | `1_tianzishan_wulingyuan_zhangjiajie_2012.jpg` | Chensiyuan |
+| Huangshizhai panorama | `1_zhangjiajie_huangshizhai_wulingyuan_panorama_2012.jpg` | Chensiyuan |
+| Heaven-Linking Avenue (Tianmen) | `Tianmen_Mountain_38183-Zhangjiajie_(48757755237).jpg` | ver página do arquivo |
+| Heaven's Gate e 999 degraus | `Tianmen_Mountain_38303-Zhangjiajie_(48757565201).jpg` | ver página do arquivo |
+| Glass Bridge | `ZhangjiajieGlassByHighestBridges.jpg` | HighestBridges (CC BY-SA 4.0) |
+
+Os nomes de arquivo vieram de páginas da Wikipedia; o ambiente de build não acessa o Commons, então confirme na página do arquivo que a foto carrega. Se algum arquivo falhar, o slide mostra um gradiente com o nome do lugar.

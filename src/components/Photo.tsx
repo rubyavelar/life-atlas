@@ -15,7 +15,7 @@ export function Photo({ photoId, width = 1600, className = '', credit = true, ea
       {!failed && (
         <img
           src={photoUrl(photo, width)}
-          alt={`${photo.attraction} — ${photo.location}`}
+          alt={`${photo.attraction}, ${photo.location}`}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           referrerPolicy="no-referrer"

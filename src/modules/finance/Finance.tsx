@@ -11,7 +11,7 @@ export function Finance() {
 
   return (
     <div className="la-stack-lg">
-      <PageHeader eyebrow="Finance Integration" title="Finance" description="A read-only bridge to your existing finance app. Life Atlas never stores balances — it asks the finance app."
+      <PageHeader eyebrow="Finance Integration" title="Finance" description="A read-only bridge to your existing finance app. Life Atlas never stores balances, it asks the finance app."
         actions={<Button icon={<LuRefreshCw />} onClick={finance.reload}>Refresh</Button>} />
 
       <Callout intent="warning" title="Using the MOCK adapter">

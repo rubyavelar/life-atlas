@@ -29,7 +29,7 @@ export function Goals() {
         <Card className="la-col-4"><Stat label="Monthly contributions planned" value={formatBRL(contributing)} /></Card>
         <Card className="la-col-4"><Stat label="Needed to hit all dates" value={formatBRL(required)} hint="sum for goals with a target date" /></Card>
         <Card className="la-col-4">
-          <Stat label="Saving capacity" value={capacity === null ? '—' : formatBRL(capacity)} hint={finance.provider.isMock ? 'from mock finance adapter (fictional)' : 'from finance app'} />
+          <Stat label="Saving capacity" value={capacity === null ? '-' : formatBRL(capacity)} hint={finance.provider.isMock ? 'from mock finance adapter (fictional)' : 'from finance app'} />
           {capacity !== null && <p className={`la-xs ${required > capacity ? 'la-text-danger' : 'la-text-success'}`}>{required > capacity ? `Short by ${formatBRL(required - capacity)} per month` : 'Capacity covers the required savings'}</p>}
         </Card>
       </div>
@@ -66,9 +66,9 @@ function GoalCard({ goal, onEdit, onDelete }: { goal: Goal; onEdit: () => void; 
         <div><dt>Target</dt><dd>{formatBRL(goal.target)}</dd></div>
         <div><dt>Remaining</dt><dd>{formatBRL(p.remaining)}</dd></div>
         <div><dt>Monthly contribution</dt><dd>{formatBRL(goal.monthlyContribution)}</dd></div>
-        <div><dt>Needed per month</dt><dd>{p.requiredMonthly === null ? '— (no date)' : formatBRL(p.requiredMonthly)}</dd></div>
+        <div><dt>Needed per month</dt><dd>{p.requiredMonthly === null ? '- (no date)' : formatBRL(p.requiredMonthly)}</dd></div>
         <div><dt>Target date</dt><dd>{formatDate(goal.targetDate)}</dd></div>
-        <div><dt>Forecast</dt><dd>{p.forecastDate ? formatMonth(p.forecastDate) : '— (no contribution)'}</dd></div>
+        <div><dt>Forecast</dt><dd>{p.forecastDate ? formatMonth(p.forecastDate) : '- (no contribution)'}</dd></div>
       </dl>
       {linkedName && <p className="la-xs la-row"><LuLink aria-hidden /> Linked to {goal.link!.type}: <a href={href(goal.link!.type === 'trip' ? `/travel/${goal.link!.id}` : '/wishlist')}>{linkedName}</a></p>}
       {!p.completed && (

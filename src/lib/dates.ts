@@ -38,7 +38,7 @@ export function daysBetween(from: ISODate, to: ISODate): number {
 }
 
 export function formatDate(date: ISODate | undefined, locale = 'en-GB'): string {
-  if (!date) return '—';
+  if (!date) return '-';
   return parseISO(date).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
 }
 

@@ -30,3 +30,28 @@ test('demo data is valid and fictional', () => {
   assert.ok(data.wishlist.every((w) => /example/i.test(w.name)));
   assert.ok(data.goals.every((g) => /example/i.test(g.title)));
 });
+
+test('v1 data migrates to v2 without losing user edits', async () => {
+  const { migrate, SCHEMA_VERSION } = await import('../src/lib/storage');
+  const { createDemoData } = await import('../src/data/demoData');
+  const base = createDemoData();
+  const v1 = {
+    ...base,
+    schemaVersion: 1,
+    wishlist: [...base.wishlist, { ...base.wishlist[0], id: 'wish_course', name: 'English conversation course (example)' }],
+    trips: base.trips.map((t) => ({
+      ...t,
+      notes: 'Demo plan. Old text.',
+      checklist: t.checklist.filter((c) => c.id !== 'ck_vjw'),
+      days: t.days.map((d, i) => ({ ...d, activities: d.activities.map((a, j) => (i === 1 && j === 0 ? { ...a, needs: 'my own note' } : { ...a, needs: undefined, backup: undefined })) })),
+    })),
+  };
+  const out = migrate(v1 as never);
+  assert.equal(out.schemaVersion, SCHEMA_VERSION);
+  assert.ok(!out.wishlist.some((w) => w.id === 'wish_course'));
+  const trip = out.trips[0];
+  assert.ok(trip.checklist.some((c) => c.id === 'ck_vjw'));
+  assert.ok(!/demo/i.test(trip.notes));
+  assert.equal(trip.days[1].activities[0].needs, 'my own note');
+  assert.ok(trip.days.flatMap((d) => d.activities).filter((a) => a.backup).length > 50);
+});

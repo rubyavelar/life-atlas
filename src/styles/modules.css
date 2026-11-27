@@ -129,3 +129,21 @@
 .la-spacing-bar { display: inline-block; height: 12px; background: var(--la-primary); border-radius: 3px; }
 .la-ds__box { display: grid; place-items: center; width: 92px; height: 64px; background: var(--la-surface-solid); border: 1px solid var(--la-border); font-size: var(--la-text-xs); font-weight: 600; }
 .la-ds__col { padding: 10px; text-align: center; font-weight: 700; font-size: var(--la-text-xs); border-radius: var(--la-radius-sm); background: var(--la-info-bg); color: var(--la-primary-strong); border: 1px dashed var(--la-primary); }
+
+/* Itinerary: what I need + Plan B */
+.la-act-guide { display: grid; gap: 6px; margin: 8px 0 0; }
+.la-act-guide__row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--la-surface-sunken); font-size: 13px; }
+.la-act-guide__row--b { background: var(--la-info-bg); }
+.la-act-guide dt { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--la-primary-strong); }
+.la-act-guide dd { margin: 0; color: var(--la-text); }
+@media (max-width: 640px) { .la-act-guide__row { grid-template-columns: 1fr; } }
+:root[data-theme="dark"] .la-act-guide__row { background: var(--la-surface-sunken); }
+
+/* Paperwork tab */
+.la-paper-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.la-paper-item { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--la-border); border-radius: 12px; background: var(--la-surface-sunken); }
+.la-paper-item p { margin: 0; }
+.la-paper-stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--la-surface-sunken); }
+.la-paper-stat strong { font-size: var(--la-text-lg); }
+.la-table__total td { border-top: 2px solid var(--la-border-strong); }
+.la-table td svg { vertical-align: -2px; margin-right: 4px; color: var(--la-primary-strong); }

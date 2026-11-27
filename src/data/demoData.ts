@@ -11,7 +11,6 @@ const created = '2026-11-27T12:00:00.000Z';
 const wishlist: WishItem[] = [
   { id: 'wish_camera', name: 'Travel camera (example)', category: 'Equipment', estimatedPrice: 4500, priority: 'high', desiredDate: '2027-09-01', reserved: 1200, status: 'saving', priceHistory: [{ date: '2026-09-01', price: 4900 }, { date: '2026-10-15', price: 4700 }, { date: '2026-11-20', price: 4500 }], notes: 'Fictional item for the demo.', createdAt: created },
   { id: 'wish_backpack', name: 'Carry-on travel backpack (example)', category: 'Travel gear', estimatedPrice: 800, priority: 'medium', desiredDate: '2027-06-01', reserved: 800, status: 'ready', priceHistory: [{ date: '2026-10-01', price: 850 }, { date: '2026-11-10', price: 800 }], createdAt: created },
-  { id: 'wish_course', name: 'English conversation course (example)', category: 'Education', estimatedPrice: 1800, priority: 'high', desiredDate: '2027-02-01', reserved: 600, status: 'saving', priceHistory: [], createdAt: created },
   { id: 'wish_kpop', name: 'K-pop concert experience (example)', category: 'Experience', estimatedPrice: 1500, priority: 'low', reserved: 0, status: 'idea', priceHistory: [], createdAt: created },
 ];
 

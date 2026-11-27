@@ -7,7 +7,7 @@ import { uid } from '../../lib/id';
 import { allCities, budgetTotals, planningProgress, totalDays } from '../../lib/trip';
 import { formatBRL } from '../../lib/money';
 import { formatDate } from '../../lib/dates';
-import { Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, ProgressBar, TextField } from '../../components/ui';
+import { Button, Card, EmptyState, LinkButton, Modal, PageHeader, ProgressBar, TextField } from '../../components/ui';
 import { Photo } from '../../components/Photo';
 
 export function TravelList() {
@@ -26,7 +26,7 @@ export function TravelList() {
     addTrip(trip);
     setOpen(false);
     setForm({ name: '', subtitle: '', startDate: '' });
-    notify('Trip created — add destinations next.');
+    notify('Trip created, add destinations next.');
     navigate(`/travel/${trip.id}?tab=destinations`);
   };
 
@@ -48,7 +48,6 @@ export function TravelList() {
                 <div className="la-trip-card__body">
                   <div className="la-row-between">
                     <h2><a href={href(`/travel/${trip.id}`)} onClick={(e) => e.stopPropagation()}>{trip.name}</a></h2>
-                    {trip.isDemo && <Badge intent="warning">Demo</Badge>}
                   </div>
                   {trip.subtitle && <p className="la-muted">{trip.subtitle}</p>}
                   <p className="la-row la-small la-muted">
@@ -73,7 +72,7 @@ export function TravelList() {
         <form className="la-form-grid" onSubmit={(e) => { e.preventDefault(); create(); }}>
           <TextField className="la-span-2" label="Trip name" required value={form.name} error={error} onChange={(e) => { setForm({ ...form, name: e.target.value }); setError(null); }} placeholder="e.g. Weekend in Rio" />
           <TextField className="la-span-2" label="Subtitle" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Optional" />
-          <TextField label="Start date" type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} hint="Optional — enables the calendar view" />
+          <TextField label="Start date" type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} hint="Optional, enables the calendar view" />
           <button type="submit" hidden />
         </form>
       </Modal>

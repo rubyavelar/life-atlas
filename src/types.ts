@@ -56,6 +56,10 @@ export interface Activity {
   title: string;
   type: ActivityType;
   notes?: string;
+  /** What I need to go: tickets, booking, dress code, transport to get there. */
+  needs?: string;
+  /** Plan B if the main plan is not possible (closed, weather, sold out, tired). */
+  backup?: string;
   done?: boolean;
 }
 

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { LuCode, LuGithub, LuGlobe, LuPiggyBank, LuSparkles, LuTicket, LuFileText, LuGraduationCap, LuSearch } from 'react-icons/lu';
+import { LuArrowUpFromLine, LuBus, LuCableCar, LuCloudSun, LuFootprints, LuGlasses, LuMountain, LuSparkles, LuTrainFront } from 'react-icons/lu';
 import type { City } from '../../types';
-import type { Slide } from '../../data/presentation';
+import { prepositionsIn, type Slide } from '../../data/presentation';
+import { SayButton, highlightPrepositions } from './Speak';
 import { Photo } from '../../components/Photo';
 import { RouteMap, COUNTRY_COLORS } from '../../components/RouteMap';
 import { DEMO_COUNTRIES } from '../../data/asianAdventure';
@@ -24,14 +25,14 @@ function useCountUp(target: number, duration = 1100) {
   return value;
 }
 
-function Counter({ value, label }: { value: number; label: string }) {
+function Counter({ value, suffix = '', label }: { value: number; suffix?: string; label: string }) {
   const v = useCountUp(value);
-  return <div className="la-counter"><span className="la-counter__value la-num">{v}</span><span className="la-counter__label">{label}</span></div>;
+  return <div className="la-counter"><span className="la-counter__value la-num">{v.toLocaleString('en-US')}{suffix}</span><span className="la-counter__label">{label}</span></div>;
 }
 
-function Phrase({ text }: { text?: string }) {
-  if (!text) return null;
-  return <p className="la-slide__phrase"><span>Useful phrase</span>{text}</p>;
+function SayRow({ terms }: { terms?: string[] }) {
+  if (!terms?.length) return null;
+  return <div className="la-say-row" aria-label="Pronunciation">{terms.map((t) => <SayButton key={t} term={t} />)}</div>;
 }
 
 function FunFact({ text }: { text?: string }) {
@@ -41,12 +42,18 @@ function FunFact({ text }: { text?: string }) {
 
 function Bullets({ items }: { items?: string[] }) {
   if (!items?.length) return null;
-  return <ul className="la-slide__bullets">{items.map((b, i) => <li key={b} style={{ animationDelay: `${180 + i * 90}ms` }}>{b}</li>)}</ul>;
+  return <ul className="la-slide__bullets">{items.map((b, i) => <li key={b} style={{ animationDelay: `${180 + i * 90}ms` }}>{highlightPrepositions(b)}</li>)}</ul>;
 }
+
+const ICONS = {
+  route: [<LuTrainFront key="a" />, <LuBus key="b" />, <LuMountain key="c" />, <LuCableCar key="d" />],
+  activities: [<LuFootprints key="a" />, <LuGlasses key="b" />, <LuArrowUpFromLine key="c" />, <LuCloudSun key="d" />],
+};
 
 export function SlideView({ slide, index, total, cities, direction = 1 }: { slide: Slide; index: number; total: number; cities: City[]; direction?: 1 | -1 }) {
   const cls = `la-slide la-slide--${slide.layout} ${direction === 1 ? 'enter-next' : 'enter-prev'}`;
   const label = `Slide ${index + 1} of ${total}: ${slide.title}`;
+  const kicker = slide.kicker ? <p className="la-slide__kicker">{slide.kicker}</p> : null;
 
   if (slide.layout === 'cover') {
     return (
@@ -54,58 +61,91 @@ export function SlideView({ slide, index, total, cities, direction = 1 }: { slid
         <Photo photoId={slide.photoId} className="la-slide__bg" eager width={2000} />
         <div className="la-slide__scrim" />
         <div className="la-slide__content la-slide__content--center">
-          <p className="la-slide__kicker">{slide.kicker}</p>
+          {kicker}
           <h1 className="la-slide__title la-slide__title--hero">{slide.title}</h1>
-          <p className="la-slide__subtitle">45 days across Asia</p>
-          <div className="la-counters">
-            <Counter value={45} label="days" />
-            <Counter value={4} label="countries" />
-            <Counter value={16} label="stops" />
-          </div>
-          <p className="la-slide__flags" aria-label="Thailand, Japan, South Korea, China">🇹🇭 🇯🇵 🇰🇷 🇨🇳</p>
+          {slide.subtitle && <p className="la-slide__subtitle">{slide.subtitle}</p>}
+          {slide.stats && (
+            <div className="la-counters">
+              {slide.stats.map((st) => <Counter key={st.label} value={st.value} suffix={st.suffix} label={st.label} />)}
+            </div>
+          )}
+          <SayRow terms={slide.say} />
         </div>
       </section>
     );
   }
 
   if (slide.layout === 'map') return <MapSlide slide={slide} cities={cities} cls={cls} label={label} />;
+  if (slide.layout === 'locator') return <LocatorSlide slide={slide} cities={cities} cls={cls} label={label} />;
 
-  if (slide.layout === 'tech' || slide.layout === 'plan') {
-    const icons = slide.layout === 'tech' ? [<LuCode key="a" />, <LuGithub key="b" />, <LuSparkles key="c" />, <LuSearch key="d" />] : [<LuPiggyBank key="a" />, <LuTicket key="b" />, <LuFileText key="c" />, <LuGraduationCap key="d" />];
+  if (slide.layout === 'end') {
+    const preps = prepositionsIn(slide.notes);
     return (
       <section className={cls} aria-label={label}>
-        {slide.photoId && <Photo photoId={slide.photoId} className="la-slide__bg la-slide__bg--soft" />}
-        <div className="la-slide__scrim la-slide__scrim--strong" />
-        <div className="la-slide__content">
-          <p className="la-slide__kicker">{slide.kicker}</p>
-          <h1 className="la-slide__title">{slide.title}</h1>
-          <div className="la-slide__tiles">
-            {slide.bullets?.map((b, i) => (
-              <div key={b} className="la-slide__tile" style={{ animationDelay: `${150 + i * 110}ms` }}>
-                <span aria-hidden>{icons[i]}</span><p>{b}</p>
-              </div>
-            ))}
-          </div>
-          {slide.layout === 'tech' && (
-            <p className="la-slide__techline"><LuGlobe aria-hidden /> React · TypeScript · Vite · GitHub Actions · GitHub Pages</p>
-          )}
-          <Phrase text={slide.phrase} />
+        <div className="la-slide__content la-slide__content--center">
+          {kicker}
+          <ul className="la-prep-cloud" aria-label="Prepositions used in this presentation">
+            {preps.map((p, i) => <li key={p} style={{ animationDelay: `${120 + i * 45}ms` }}>{p}</li>)}
+          </ul>
+          <h1 className="la-slide__title la-slide__title--hero">{slide.title}</h1>
+          {slide.subtitle && <p className="la-slide__subtitle">{slide.subtitle}</p>}
         </div>
       </section>
     );
   }
 
-  // photo + split layouts
+  if (slide.layout === 'tiles') {
+    const icons = ICONS[slide.iconSet ?? 'route'];
+    return (
+      <section className={cls} aria-label={label}>
+        {slide.photoId && <Photo photoId={slide.photoId} className="la-slide__bg la-slide__bg--soft" />}
+        <div className="la-slide__scrim la-slide__scrim--strong" />
+        <div className="la-slide__content">
+          {kicker}
+          <h1 className="la-slide__title">{slide.title}</h1>
+          <div className="la-slide__tiles">
+            {slide.bullets?.map((b, i) => (
+              <div key={b} className="la-slide__tile" style={{ animationDelay: `${150 + i * 110}ms` }}>
+                <span aria-hidden>{icons[i]}</span><p>{highlightPrepositions(b)}</p>
+              </div>
+            ))}
+          </div>
+          <SayRow terms={slide.say} />
+        </div>
+      </section>
+    );
+  }
+
+  // photo layout
   return (
     <section className={cls} aria-label={label}>
       <Photo photoId={slide.photoId} className="la-slide__bg" width={2000} />
       <div className="la-slide__scrim" />
       <div className="la-slide__content">
-        <p className="la-slide__kicker">{slide.flag && <span className="la-slide__flag" aria-hidden>{slide.flag}</span>}{slide.kicker}</p>
+        {kicker}
         <h1 className="la-slide__title">{slide.title}</h1>
         <Bullets items={slide.bullets} />
-        <Phrase text={slide.phrase} />
         <FunFact text={slide.funFact} />
+        <SayRow terms={slide.say} />
+      </div>
+    </section>
+  );
+}
+
+function LocatorSlide({ slide, cities, cls, label }: { slide: Slide; cities: City[]; cls: string; label: string }) {
+  const china = cities.filter((c) => ['ckg', 'zjj', 'csx', 'sha', 'pek'].includes(c.id));
+  return (
+    <section className={cls} aria-label={label}>
+      <div className="la-slide__content la-slide__content--map">
+        <div>
+          {slide.kicker && <p className="la-slide__kicker">{slide.kicker}</p>}
+          <h1 className="la-slide__title">{slide.title}</h1>
+          <Bullets items={slide.bullets} />
+          <SayRow terms={slide.say} />
+        </div>
+        <div className="la-slide__map">
+          <RouteMap cities={china} selectedId="zjj" variant="dark" height={520} ariaLabel="Map of China showing Zhangjiajie between Chongqing and Changsha" />
+        </div>
       </div>
     </section>
   );
@@ -118,14 +158,15 @@ function MapSlide({ slide, cities, cls, label }: { slide: Slide; cities: City[];
     <section className={cls} aria-label={label}>
       <div className="la-slide__content la-slide__content--map">
         <div>
-          <p className="la-slide__kicker">{slide.kicker}</p>
+          {slide.kicker && <p className="la-slide__kicker">{slide.kicker}</p>}
           <h1 className="la-slide__title">{slide.title}</h1>
+          {slide.subtitle && <p className="la-slide__subtitle">{slide.subtitle}</p>}
           <ul className="la-legend">
             {DEMO_COUNTRIES.map((c) => (
               <li key={c.code}><span className="la-legend__dot" style={{ background: COUNTRY_COLORS[c.code] }} />{c.flag} {c.name} · {c.days} days</li>
             ))}
           </ul>
-          <Phrase text={slide.phrase} />
+          <SayRow terms={slide.say} />
           <div className="la-map-info" aria-live="polite">
             {selected ? (
               <>

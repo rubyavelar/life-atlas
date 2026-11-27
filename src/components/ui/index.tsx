@@ -61,7 +61,7 @@ export function Badge({ intent = 'none', outline, neutral, children, title }: { 
 export function EstimateBadge({ status }: { status: 'estimate' | 'confirmed' }) {
   return status === 'confirmed'
     ? <Badge intent="success" title="Confirmed by booking or receipt">Confirmed</Badge>
-    : <Badge intent="warning" title="Research-based estimate — not a confirmed price">Estimate</Badge>;
+    : <Badge intent="warning" title="Research-based estimate, not a confirmed price">Estimate</Badge>;
 }
 
 // ---------------------------------------------------------------- Form fields
