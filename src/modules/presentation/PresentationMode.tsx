@@ -107,7 +107,7 @@ export function PresentationMode() {
 
       {notes && (
         <aside className="la-present__notes" aria-label="Speaker notes">
-          <div className="la-row-between"><strong>Speaker notes · slide {index + 1}</strong><span className="la-xs">Press N to hide</span></div>
+          <div className="la-row-between"><strong>Notes · {index + 1}</strong><span className="la-xs">Press N to hide</span></div>
           <p>{highlightPrepositions(slide.notes)}</p>
         </aside>
       )}
