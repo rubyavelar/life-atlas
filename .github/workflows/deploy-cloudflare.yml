@@ -23,8 +23,31 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /
+      - name: Create the Pages project if it does not exist yet
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          code=$(curl -s -o /tmp/project.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/life-atlas")
+          if [ "$code" = "404" ]; then
+            curl -s -o /tmp/project.json -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' \
+              --data '{"name":"life-atlas","production_branch":"main"}' \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          fi
+          echo "Project address: https://$(jq -r '.result.subdomain' /tmp/project.json)"
+          echo "PAGES_HOST=$(jq -r '.result.subdomain' /tmp/project.json)" >> "$GITHUB_ENV"
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=life-atlas --branch=main
+          command: pages deploy dist --project-name=life-atlas --branch=main --commit-dirty=true
+      - name: Check that Cloudflare Access protects the site
+        run: |
+          sleep 20
+          status=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$PAGES_HOST/")
+          echo "https://$PAGES_HOST/ -> $status"
+          case "$status" in
+            *cloudflareaccess.com*) echo "OK: login required." ;;
+            *) echo "::warning::The site answered without asking for login. Check the Access application domain ($PAGES_HOST)." ;;
+          esac
